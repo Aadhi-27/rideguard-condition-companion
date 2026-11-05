@@ -11,7 +11,7 @@
         "4",
         "SOS |  | Tap to call 112 (Tamil Nadu emergency response)"
       ],
-      "status": "failed"
+      "status": "pass"
     },
     {
       "route": "sos",
@@ -124,8 +124,8 @@
       "viewport": "desktop",
       "control": "Live clock ticks",
       "observed": [
-        "2:14:39 PM",
-        "2:14:40 PM"
+        "2:16:17 PM",
+        "2:16:18 PM"
       ],
       "status": "pass"
     },
@@ -148,12 +148,12 @@
       "observed": [
         [
           "0%",
-          "2:14:42 PM",
+          "2:16:19 PM",
           0
         ],
         [
           "0%",
-          "2:14:42 PM",
+          "2:16:19 PM",
           0
         ]
       ],
@@ -317,7 +317,7 @@
         "4",
         "SOS |  | Tap to call 112 (Tamil Nadu emergency response)"
       ],
-      "status": "failed"
+      "status": "pass"
     },
     {
       "route": "sos",
@@ -430,8 +430,8 @@
       "viewport": "phone",
       "control": "Live clock ticks",
       "observed": [
-        "2:15:07 PM",
-        "2:15:08 PM"
+        "2:16:50 PM",
+        "2:16:51 PM"
       ],
       "status": "pass"
     },
@@ -454,12 +454,12 @@
       "observed": [
         [
           "0%",
-          "2:15:09 PM",
+          "2:16:52 PM",
           0
         ],
         [
           "0%",
-          "2:15:09 PM",
+          "2:16:52 PM",
           0
         ]
       ],
