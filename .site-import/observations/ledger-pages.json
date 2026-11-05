@@ -1,0 +1,623 @@
+{
+  "source": "https://rideguard-companion.lovable.app",
+  "scroll_container": "window",
+  "checks": [
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "SOS countdown + cancel",
+      "observed": [
+        "5 |  | Calling 112 in a moment… tap again to cancel",
+        "4",
+        "SOS |  | Tap to call 112 (Tamil Nadu emergency response)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "SOS countdown completes → tel:112",
+      "observed": [
+        "tel:112"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "Call 112 now / Family page links",
+      "observed": [
+        "/family",
+        "tel:112"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "desktop",
+      "control": "Geo-fence (location blocked)",
+      "observed": "disabled=True",
+      "status": "pass"
+    },
+    {
+      "route": "tracking",
+      "viewport": "desktop",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "desktop",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "#",
+        "/condition",
+        "/cameras",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "tracking",
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Live clock ticks",
+      "observed": [
+        "2:14:39 PM",
+        "2:14:40 PM"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "View buttons",
+      "observed": [
+        "0%:0",
+        "0%:0",
+        "0%:0",
+        "0%:0"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Drag to look around",
+      "observed": [
+        [
+          "0%",
+          "2:14:42 PM",
+          0
+        ],
+        [
+          "0%",
+          "2:14:42 PM",
+          0
+        ]
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "#",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "cameras",
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "desktop",
+      "control": "Sign in link",
+      "observed": "/auth",
+      "status": "pass",
+      "note": "/auth page not imported"
+    },
+    {
+      "route": "family",
+      "viewport": "desktop",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "desktop",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "#",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "family",
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "desktop",
+      "control": "Sign in link",
+      "observed": "/auth",
+      "status": "pass",
+      "note": "/auth page not imported"
+    },
+    {
+      "route": "nearby",
+      "viewport": "desktop",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "desktop",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "/family",
+        "#"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "nearby",
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "condition",
+      "viewport": "desktop",
+      "control": "3D nav link /condition",
+      "observed": "http://localhost:8080/",
+      "status": "pass"
+    },
+    {
+      "viewport": "desktop",
+      "control": "page errors",
+      "observed": [],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "SOS countdown + cancel",
+      "observed": [
+        "5 |  | Calling 112 in a moment… tap again to cancel",
+        "4",
+        "SOS |  | Tap to call 112 (Tamil Nadu emergency response)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "SOS countdown completes → tel:112",
+      "observed": [
+        "tel:112"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "Call 112 now / Family page links",
+      "observed": [
+        "/family",
+        "tel:112"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "sos",
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "phone",
+      "control": "Geo-fence (location blocked)",
+      "observed": "disabled=True",
+      "status": "pass"
+    },
+    {
+      "route": "tracking",
+      "viewport": "phone",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "tracking",
+      "viewport": "phone",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "#",
+        "/condition",
+        "/cameras",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "tracking",
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Live clock ticks",
+      "observed": [
+        "2:15:07 PM",
+        "2:15:08 PM"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "View buttons",
+      "observed": [
+        "0%:0",
+        "0%:0",
+        "0%:0",
+        "0%:0"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Drag to look around",
+      "observed": [
+        [
+          "0%",
+          "2:15:09 PM",
+          0
+        ],
+        [
+          "0%",
+          "2:15:09 PM",
+          0
+        ]
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "#",
+        "/family",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "cameras",
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "phone",
+      "control": "Sign in link",
+      "observed": "/auth",
+      "status": "pass",
+      "note": "/auth page not imported"
+    },
+    {
+      "route": "family",
+      "viewport": "phone",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "family",
+      "viewport": "phone",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "#",
+        "/nearby"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "family",
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "phone",
+      "control": "Sign in link",
+      "observed": "/auth",
+      "status": "pass",
+      "note": "/auth page not imported"
+    },
+    {
+      "route": "nearby",
+      "viewport": "phone",
+      "control": "Kavi popup open/Escape",
+      "observed": [
+        false,
+        true
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "observed": [
+        "",
+        "oklch(0.97 0.008 90)"
+      ],
+      "status": "failed"
+    },
+    {
+      "route": "nearby",
+      "viewport": "phone",
+      "control": "Bottom nav hrefs",
+      "observed": [
+        "/",
+        "/tracking",
+        "/condition",
+        "/cameras",
+        "/family",
+        "#"
+      ],
+      "status": "pass"
+    },
+    {
+      "route": "nearby",
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "status": "failed"
+    },
+    {
+      "route": "condition",
+      "viewport": "phone",
+      "control": "3D nav link /condition",
+      "observed": "http://localhost:8080/",
+      "status": "pass"
+    },
+    {
+      "viewport": "phone",
+      "control": "page errors",
+      "observed": [],
+      "status": "pass"
+    }
+  ],
+  "blocked": [
+    "Talk to Kavi: needs camera + AI credits on source",
+    "Geo-fence on: needs location permission",
+    "Live location / GPS map: needs location permission"
+  ]
+}

@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CamerasRouteImport } from './routes/cameras'
+import { Route as ConditionRouteImport } from './routes/condition'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as NearbyRouteImport } from './routes/nearby'
 import { Route as SosRouteImport } from './routes/sos'
@@ -24,6 +25,11 @@ const IndexRoute = IndexRouteImport.update({
 const CamerasRoute = CamerasRouteImport.update({
   id: '/cameras',
   path: '/cameras',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConditionRoute = ConditionRouteImport.update({
+  id: '/condition',
+  path: '/condition',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FamilyRoute = FamilyRouteImport.update({
@@ -50,6 +56,7 @@ const TrackingRoute = TrackingRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/cameras': typeof CamerasRoute
+  '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/cameras': typeof CamerasRoute
+  '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/cameras': typeof CamerasRoute
+  '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
@@ -74,16 +83,38 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/cameras' | '/family' | '/nearby' | '/sos' | '/tracking'
+  fullPaths:
+    | '/'
+    | '/cameras'
+    | '/condition'
+    | '/family'
+    | '/nearby'
+    | '/sos'
+    | '/tracking'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/cameras' | '/family' | '/nearby' | '/sos' | '/tracking'
+  to:
+    | '/'
+    | '/cameras'
+    | '/condition'
+    | '/family'
+    | '/nearby'
+    | '/sos'
+    | '/tracking'
   id:
-    '__root__' | '/' | '/cameras' | '/family' | '/nearby' | '/sos' | '/tracking'
+    | '__root__'
+    | '/'
+    | '/cameras'
+    | '/condition'
+    | '/family'
+    | '/nearby'
+    | '/sos'
+    | '/tracking'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CamerasRoute: typeof CamerasRoute
+  ConditionRoute: typeof ConditionRoute
   FamilyRoute: typeof FamilyRoute
   NearbyRoute: typeof NearbyRoute
   SosRoute: typeof SosRoute
@@ -104,6 +135,13 @@ declare module '@tanstack/react-router' {
       path: '/cameras'
       fullPath: '/cameras'
       preLoaderRoute: typeof CamerasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/condition': {
+      id: '/condition'
+      path: '/condition'
+      fullPath: '/condition'
+      preLoaderRoute: typeof ConditionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/family': {
@@ -140,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CamerasRoute: CamerasRoute,
+  ConditionRoute: ConditionRoute,
   FamilyRoute: FamilyRoute,
   NearbyRoute: NearbyRoute,
   SosRoute: SosRoute,
