@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- The home page is an imported copy of the RideGuard condition screen: keep its markup and interactions in `src/routes/index.tsx` and its captured styles (including the `.dark` theme tokens) in `src/styles/site.css`, so the copy stays faithful to the source.

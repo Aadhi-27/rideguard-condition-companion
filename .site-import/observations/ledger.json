@@ -1,0 +1,251 @@
+{
+  "route": "/ (source /condition)",
+  "source": "https://rideguard-companion.lovable.app/condition",
+  "scroll_container": "window",
+  "checks": [
+    {
+      "viewport": "desktop",
+      "control": "3D drag rotate",
+      "expected": "rotateX(-24deg) rotateY(25deg)",
+      "observed": "rotateX(-24deg) rotateY(25deg)",
+      "status": "pass",
+      "shot": "prev_desktop_drag.png"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Part card select",
+      "expected": "ring-2 ring-primary",
+      "observed": "rounded-2xl border bg-card p-4 shadow-sm p-3 ring-2 ring-primary",
+      "status": "pass",
+      "shot": "prev_desktop_part.png"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Kavi avatar opens popup",
+      "expected": "Kavi popup with Talk to Kavi",
+      "observed": true,
+      "status": "pass",
+      "shot": "prev_desktop_kavi.png"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Kavi popup close",
+      "expected": "popup removed",
+      "observed": true,
+      "status": "pass"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Talk to Kavi (next step)",
+      "expected": "camera + AI voice session",
+      "observed": "not exercised: needs camera and spends AI credits on source",
+      "status": "blocked"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Theme toggle",
+      "expected": "html.dark + dark colors",
+      "observed": "dark",
+      "status": "pass",
+      "shot": "prev_desktop_theme.png"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Theme persists on reload",
+      "expected": "dark",
+      "observed": "dark",
+      "status": "pass"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Bottom sections visible",
+      "expected": "Belt / drive, Body",
+      "observed": true,
+      "status": "pass",
+      "shot": "prev_desktop_bottom.png"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Nav Home",
+      "expected": "/",
+      "observed": "/",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "viewport": "desktop",
+      "control": "Nav Track",
+      "expected": "/tracking",
+      "observed": "/tracking",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Nav 360\u00b0",
+      "expected": "/cameras",
+      "observed": "/cameras",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Nav Family",
+      "expected": "/family",
+      "observed": "/family",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Nav Nearby",
+      "expected": "/nearby",
+      "observed": "/nearby",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "desktop",
+      "control": "SOS button",
+      "expected": "/sos",
+      "observed": "/sos",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "desktop",
+      "control": "Badge dismiss",
+      "expected": "badge hidden",
+      "observed": true,
+      "status": "pass"
+    },
+    {
+      "viewport": "desktop",
+      "control": "page errors",
+      "observed": [],
+      "status": "pass"
+    },
+    {
+      "viewport": "phone",
+      "control": "3D drag rotate",
+      "expected": "rotateX(-24deg) rotateY(25deg)",
+      "observed": "rotateX(-24deg) rotateY(25deg)",
+      "status": "pass",
+      "shot": "prev_phone_drag.png"
+    },
+    {
+      "viewport": "phone",
+      "control": "Part card select",
+      "expected": "ring-2 ring-primary",
+      "observed": "rounded-2xl border bg-card p-4 shadow-sm p-3 ring-2 ring-primary",
+      "status": "pass",
+      "shot": "prev_phone_part.png"
+    },
+    {
+      "viewport": "phone",
+      "control": "Kavi avatar opens popup",
+      "expected": "Kavi popup with Talk to Kavi",
+      "observed": true,
+      "status": "pass",
+      "shot": "prev_phone_kavi.png"
+    },
+    {
+      "viewport": "phone",
+      "control": "Kavi popup close",
+      "expected": "popup removed",
+      "observed": true,
+      "status": "pass"
+    },
+    {
+      "viewport": "phone",
+      "control": "Talk to Kavi (next step)",
+      "expected": "camera + AI voice session",
+      "observed": "not exercised: needs camera and spends AI credits on source",
+      "status": "blocked"
+    },
+    {
+      "viewport": "phone",
+      "control": "Theme toggle",
+      "expected": "html.dark + dark colors",
+      "observed": "dark",
+      "status": "pass",
+      "shot": "prev_phone_theme.png"
+    },
+    {
+      "viewport": "phone",
+      "control": "Theme persists on reload",
+      "expected": "dark",
+      "observed": "dark",
+      "status": "pass"
+    },
+    {
+      "viewport": "phone",
+      "control": "Bottom sections visible",
+      "expected": "Belt / drive, Body",
+      "observed": true,
+      "status": "pass",
+      "shot": "prev_phone_bottom.png"
+    },
+    {
+      "viewport": "phone",
+      "control": "Nav Home",
+      "expected": "/",
+      "observed": "/",
+      "status": "pass",
+      "note": ""
+    },
+    {
+      "viewport": "phone",
+      "control": "Nav Track",
+      "expected": "/tracking",
+      "observed": "/tracking",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "phone",
+      "control": "Nav 360\u00b0",
+      "expected": "/cameras",
+      "observed": "/cameras",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "phone",
+      "control": "Nav Family",
+      "expected": "/family",
+      "observed": "/family",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "phone",
+      "control": "Nav Nearby",
+      "expected": "/nearby",
+      "observed": "/nearby",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "phone",
+      "control": "SOS button",
+      "expected": "/sos",
+      "observed": "/sos",
+      "status": "pass",
+      "note": "page not imported"
+    },
+    {
+      "viewport": "phone",
+      "control": "Badge dismiss",
+      "expected": "badge hidden",
+      "observed": true,
+      "status": "pass"
+    },
+    {
+      "viewport": "phone",
+      "control": "page errors",
+      "observed": [],
+      "status": "pass"
+    }
+  ]
+}
