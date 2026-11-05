@@ -4,7 +4,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/site.css?raw";
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "3D vehicle condition | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "3D vehicle condition | RideGuard" },
+      { name: "description", content: "Rotate a live 3D view of your scooter and check tyres, engine, brakes and lights." },
+      { property: "og:title", content: "3D vehicle condition | RideGuard" },
+      { property: "og:description", content: "Live health of every part of your two-wheeler in 3D." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });
