@@ -31,4 +31,4 @@ use the editor.
 
 ## Project rules
 
-- The home page is an imported copy of the RideGuard condition screen: keep its markup and interactions in `src/routes/index.tsx` and its captured styles (including the `.dark` theme tokens) in `src/styles/site.css`, so the copy stays faithful to the source.
+- The pages are imported copies of the RideGuard app: each page keeps its markup and interactions in its own `src/routes/*.tsx` file and its captured styles (including `.dark` theme tokens) in `src/styles/site.css` (home) or `src/styles/pages/<page>.css`, so each copy stays faithful to the source. The source `/condition` screen lives at `/`, and `/condition` redirects there so imported nav links keep working.
