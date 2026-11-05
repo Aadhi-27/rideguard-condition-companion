@@ -1,0 +1,31 @@
+/* Additions for the voice + 3D particle condition screen. Uses the captured RideGuard tokens. */
+:root { --stage: oklch(17% .03 250); --stage-edge: oklch(68% .19 45 / .55); }
+.dark { --stage: oklch(12% .02 250); --stage-edge: oklch(74% .18 50 / .5); }
+
+.rg-stage {
+  background: radial-gradient(120% 90% at 50% 40%, color-mix(in oklch, var(--stage), var(--accent) 12%), var(--stage) 70%);
+  border: 1px solid var(--stage-edge);
+  box-shadow: 0 0 0 1px color-mix(in oklch, var(--primary), transparent 80%), 0 0 28px -6px color-mix(in oklch, var(--primary), transparent 45%), inset 0 0 40px -10px color-mix(in oklch, var(--accent), transparent 60%);
+}
+.rg-glow {
+  border: 1px solid color-mix(in oklch, var(--primary), transparent 55%);
+  box-shadow: 0 0 18px -6px color-mix(in oklch, var(--primary), transparent 40%);
+}
+.rg-glow-ok { border-color: color-mix(in oklch, var(--success), transparent 30%); box-shadow: 0 0 20px -6px var(--success); }
+.rg-glow-warn { border-color: color-mix(in oklch, var(--warning), transparent 30%); box-shadow: 0 0 20px -6px var(--warning); }
+.rg-glow-fault { border-color: color-mix(in oklch, var(--destructive), transparent 20%); box-shadow: 0 0 24px -4px var(--destructive); }
+
+.rg-chip { background: color-mix(in oklch, var(--stage), transparent 15%); color: oklch(97% 0 0); backdrop-filter: blur(8px); }
+
+.rg-mic { box-shadow: 0 0 0 6px color-mix(in oklch, var(--primary), transparent 82%), 0 0 30px -4px var(--primary); }
+.rg-mic[data-state="listening"] { animation: rg-ring 1.2s ease-out infinite; }
+@keyframes rg-ring {
+  0% { box-shadow: 0 0 0 0 color-mix(in oklch, var(--primary), transparent 40%), 0 0 30px -4px var(--primary); }
+  100% { box-shadow: 0 0 0 22px color-mix(in oklch, var(--primary), transparent 100%), 0 0 30px -4px var(--primary); }
+}
+.rg-dot-fault { animation: rg-blink 1s steps(2, start) infinite; }
+@keyframes rg-blink { to { opacity: .35; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rg-mic[data-state="listening"], .rg-dot-fault { animation: none; }
+}
