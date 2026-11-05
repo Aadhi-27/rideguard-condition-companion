@@ -3,7 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/sos.css?raw";
 
 export const Route = createFileRoute("/sos")({
-  head: () => ({ meta: [{ title: "Emergency SOS | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "Emergency SOS | RideGuard" },
+      { name: "description", content: "Tap once to call 112 and alert your family with your live location." },
+      { property: "og:title", content: "Emergency SOS | RideGuard" },
+      { property: "og:description", content: "One-tap emergency call and family alert for riders." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });

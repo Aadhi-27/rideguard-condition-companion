@@ -3,7 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/family.css?raw";
 
 export const Route = createFileRoute("/family")({
-  head: () => ({ meta: [{ title: "Family riders | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "Family riders | RideGuard" },
+      { name: "description", content: "Register family members' face and fingerprint and approve rides for minors." },
+      { property: "og:title", content: "Family riders | RideGuard" },
+      { property: "og:description", content: "Manage who can ride, with parent approval for minors." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });

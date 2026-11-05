@@ -4,7 +4,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/cameras.css?raw";
 
 export const Route = createFileRoute("/cameras")({
-  head: () => ({ meta: [{ title: "360° cameras | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "360° cameras | RideGuard" },
+      { name: "description", content: "View live front, rear, left and right cameras around your two-wheeler from anywhere." },
+      { property: "og:title", content: "360° cameras | RideGuard" },
+      { property: "og:description", content: "Look all around your parked two-wheeler from your phone." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });

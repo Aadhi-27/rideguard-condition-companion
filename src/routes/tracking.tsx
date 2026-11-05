@@ -3,7 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/tracking.css?raw";
 
 export const Route = createFileRoute("/tracking")({
-  head: () => ({ meta: [{ title: "Live tracking | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "Live tracking | RideGuard" },
+      { name: "description", content: "See your real GPS position on a live map with speed and a geo-fence alert." },
+      { property: "og:title", content: "Live tracking | RideGuard" },
+      { property: "og:description", content: "Real-time GPS map, speed and geo-fence for your two-wheeler." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });

@@ -3,7 +3,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/nearby.css?raw";
 
 export const Route = createFileRoute("/nearby")({
-  head: () => ({ meta: [{ title: "Nearby vehicles | RideGuard" }] }),
+  head: () => ({
+    meta: [
+      { title: "Nearby vehicles | RideGuard" },
+      { name: "description", content: "Find RideGuard vehicles and riders sharing their live location near you." },
+      { property: "og:title", content: "Nearby vehicles | RideGuard" },
+      { property: "og:description", content: "See nearby RideGuard bikes and riders who share their real location." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   staticData: { importedDocument: { html: { "lang": "en" }, body: {  } } },
   component: Index,
 });
