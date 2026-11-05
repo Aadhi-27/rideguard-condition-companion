@@ -1067,6 +1067,7 @@
 @property --tw-exit-translate-x { syntax: "*"; inherits: false; initial-value: 0; }
 @property --tw-exit-translate-y { syntax: "*"; inherits: false; initial-value: 0; }
 :root { --radius: 1rem; --background: oklch(97% .008 90); --foreground: oklch(20% .02 250); --card: oklch(100% 0 0); --card-foreground: oklch(20% .02 250); --primary: oklch(68% .19 45); --primary-foreground: oklch(99% 0 0); --secondary: oklch(93% .01 250); --secondary-foreground: oklch(25% .02 250); --muted: oklch(94% .008 90); --muted-foreground: oklch(50% .02 250); --accent: oklch(55% .12 200); --accent-foreground: oklch(99% 0 0); --destructive: oklch(58% .23 27); --destructive-foreground: oklch(99% 0 0); --success: oklch(62% .16 150); --warning: oklch(78% .16 80); --border: oklch(90% .01 90); --input: oklch(90% .01 90); --ring: oklch(68% .19 45); }
+.dark { --background: oklch(16% .015 250); --foreground: oklch(95% .005 250); --card: oklch(21% .018 250); --card-foreground: oklch(95% .005 250); --primary: oklch(74% .18 50); --primary-foreground: oklch(16% .015 250); --secondary: oklch(27% .02 250); --secondary-foreground: oklch(95% .005 250); --muted: oklch(25% .018 250); --muted-foreground: oklch(68% .02 250); --accent: oklch(72% .12 200); --accent-foreground: oklch(16% .015 250); --destructive: oklch(65% .22 25); --destructive-foreground: oklch(99% 0 0); --success: oklch(72% .17 150); --warning: oklch(82% .16 80); --border: oklch(100% 0 0/.1); --input: oklch(100% 0 0/.14); --ring: oklch(74% .18 50); }
 
 @keyframes scanline { 
   0% { top: 0%; }
