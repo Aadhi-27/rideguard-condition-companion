@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/family.css?raw";
+import { clearFamilyAlerts, readFamilyAlerts, type FamilyAlert } from "@/lib/scooter/familyAlerts";
 
 export const Route = createFileRoute("/family")({
   head: () => ({
@@ -20,36 +21,20 @@ export const Route = createFileRoute("/family")({
 function Index() {
   useImportedLayout();
   const [dark, setDark] = useState(false);
-  const [kaviOpen, setKaviOpen] = useState(false);
-  const kaviTrigger = useRef<HTMLButtonElement>(null);
-  const kaviClose = useRef<HTMLButtonElement>(null);
+  const [alerts, setAlerts] = useState<FamilyAlert[]>([]);
   useEffect(() => {
     setDark(window.localStorage.getItem("theme") === "dark");
+    setAlerts(readFamilyAlerts());
   }, []);
   useEffect(() => {
     document.documentElement.classList.toggle("dark", dark);
     return () => document.documentElement.classList.remove("dark");
   }, [dark]);
-  useEffect(() => {
-    if (!kaviOpen) return;
-    kaviClose.current?.focus();
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") closeKavi();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [kaviOpen]);
-
   function toggleTheme() {
     const next = !dark;
     setDark(next);
     window.localStorage.setItem("theme", next ? "dark" : "light");
   }
-  function closeKavi() {
-    setKaviOpen(false);
-    kaviTrigger.current?.focus();
-  }
-
   return (
     <>
       <style>{capturedCSS}</style>
@@ -80,40 +65,45 @@ function Index() {
             <p className="mt-1 text-sm text-muted-foreground">Faces, fingerprints and ride approvals are saved to your account and work on every phone.</p>
             <a className={"mt-3 block rounded-xl \x62g-primary py-3 font-semibold text-primary-foreground"} href="/auth">Sign in</a>
           </div>
+          {alerts.length > 0 ? (
+            <div className={"mt-4 rounded-2xl \x62order \x62g-card p-4 \x73hadow-sm"}>
+              <p className="font-semibold">Health notes from the 3D tab</p>
+              <p className="mt-1 text-xs text-muted-foreground">Shared on this phone by Kavi. Tap 3D to ask again.</p>
+              <ul className="mt-3 space-y-2">
+                {alerts.map((a, i) => (
+                  <li key={i} className="rounded-xl border p-3">
+                    <div className="flex items-center gap-2">
+                      <span className={"h-2.5 w-2.5 rounded-full " + (a.urgency === "stop" ? "bg-destructive" : a.urgency === "soon" ? "bg-warning" : "bg-success")} />
+                      <span className="text-sm font-semibold">{a.part}</span>
+                    </div>
+                    <p className="mt-1 text-sm">{a.issue}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{a.action}</p>
+                  </li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                onClick={() => {
+                  clearFamilyAlerts();
+                  setAlerts([]);
+                }}
+                className={"mt-3 w-full rounded-xl \x62order py-2.5 text-sm font-semibold"}
+              >
+                Clear notes
+              </button>
+            </div>
+          ) : (
+            <div className={"mt-4 rounded-2xl \x62order \x62g-card p-4 \x73hadow-sm text-center"}>
+              <p className="text-sm font-semibold">No health notes yet</p>
+              <p className="mt-1 text-xs text-muted-foreground">Open the 3D tab, ask Kavi, then tap Tell family.</p>
+              <a className={"mt-3 block rounded-xl \x62g-primary py-3 font-semibold text-primary-foreground"} href="/condition">Ask Kavi</a>
+            </div>
+          )}
         </main>
         <ImportedNav />
       </div>
       <audio className="hidden" />
       <video className="hidden" muted playsInline preload="auto" />
-      <button ref={kaviTrigger} className="avatar-walk fixed z-40 block h-36 w-28 right-3 bottom-28" aria-label="Open Kavi assistant" aria-expanded={kaviOpen} aria-controls="kavi-panel" onClick={() => setKaviOpen(true)}>
-        <div className="absolute inset-0">
-          <div style={{ position: "relative", width: "100%", height: "100%", overflow: "hidden", pointerEvents: "auto" }}>
-            <div style={{ width: "100%", height: "100%" }}>
-              <picture style={{ display: "contents" }}>
-                <source media="(max-width: 767px)" srcSet="data:image/webp;base64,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" />
-                <img style={{ display: "block", width: "112px", height: "144px" }} width="112" height="144" src="data:image/webp;base64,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" data-site-import-static-fallback="canvas" alt="" />
-              </picture>
-            </div>
-          </div>
-        </div>
-      </button>
-      {kaviOpen && (
-        <div id="kavi-panel" role="dialog" aria-label="Kavi assistant" className="fixed bottom-24 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-sm -translate-x-1/2 rounded-2xl border bg-card p-4 shadow-lg">
-          <div className="flex items-center justify-between">
-            <p className="font-[family-name:var(--font-display)] font-bold">Kavi · Tamil / English</p>
-            <button ref={kaviClose} aria-label="Close" className="rounded-full border p-1" onClick={closeKavi}>
-              <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></svg>
-            </button>
-          </div>
-          <p className="mt-1 text-xs text-muted-foreground">Tap Talk. Kavi looks through your camera to know who you are.</p>
-          <div className="mt-3 flex gap-2">
-            <button className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-primary py-3 font-semibold text-primary-foreground" type="button">
-              <svg className="h-4 w-4" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19v3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2" /><rect x="9" y="2" width="6" height="13" rx="3" /></svg>Talk to Kavi
-            </button>
-          </div>
-          <p className="mt-2 text-[10px] text-muted-foreground">Uses AI credits while talking.</p>
-        </div>
-      )}
       <ImportedAsideEditWithLovable />
     </>
   );
