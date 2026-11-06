@@ -171,7 +171,7 @@
    utilities (bg-<name>, text-<name>, font-<name>). var() values live in
    the imported stylesheet's :root. */
 @theme inline {
-  --font-sans: Manrope, ui-sans-serif, system-ui, sans-serif;
+  --font-sans: Manrope, "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --color-site-import-background: var(--site-import-background);
   --color-site-import-foreground: var(--site-import-foreground);
   --color-site-import-primary: var(--site-import-primary);
@@ -208,7 +208,7 @@
   --container-sm: 24rem;
   --container-xs: 20rem;
   --ease-in-out: cubic-bezier(.4, 0, .2, 1);
-  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Sora", "Noto Sans Tamil", ui-sans-serif, system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   --font-weight-bold: 700;
   --font-weight-medium: 500;

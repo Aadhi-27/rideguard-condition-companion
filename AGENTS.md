@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 
 - The pages are imported copies of the RideGuard app: each page keeps its markup and interactions in its own `src/routes/*.tsx` file and its captured styles (including `.dark` theme tokens) in `src/styles/site.css` (home) or `src/styles/pages/<page>.css`, so each copy stays faithful to the source. The source `/condition` screen lives at `/`, and `/condition` redirects there so imported nav links keep working.
+- The 3D tab at `/` is a deliberate redesign, not an imported copy: part data and diagnostics live in `src/lib/scooter/`, the scooter is a generated particle cloud, and the three.js renderer is imported lazily after hydration so SSR never loads it. Keep new browser-only 3D code behind that lazy import.

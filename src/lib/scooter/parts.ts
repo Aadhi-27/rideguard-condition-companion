@@ -280,9 +280,14 @@ export const ENGINE_PARTS: PartId[] = PARTS.filter((p) => p.engineSub).map((p) =
 
 export type Condition = Record<PartId, Status>;
 
+/** Every part OK — what the demo switch shows when demo problems are off. */
+export function okCondition(): Condition {
+  return Object.fromEntries(PART_IDS.map((id) => [id, "ok"])) as Condition;
+}
+
 /** The demo state shown on first load. */
 export function demoCondition(): Condition {
-  const c = Object.fromEntries(PART_IDS.map((id) => [id, "ok"])) as Condition;
+  const c = okCondition();
   c.tyreRear = "warn";
   c.taillight = "fault";
   c.sparkPlug = "warn";

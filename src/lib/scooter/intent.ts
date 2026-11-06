@@ -27,7 +27,7 @@ export function matchQuestion(raw: string, condition: Condition): Intent {
   if (has(t, ["carb", "injector", "கார்ப", "இன்ஜெக்டர்"])) return { kind: "part", part: "carburettor" };
   if (has(t, [" oil", "ஆயில்", "எண்ணெய்", "ennai", "ennei"])) return { kind: "part", part: "oil" };
   if (has(t, ["belt", "cvt", "பெல்ட்"])) return { kind: "part", part: "belt" };
-  if (has(t, ["engine", "motor", "injin", "injin", "இன்ஜின்", "எஞ்சின்", "இஞ்சின்", "என்ஜின்", "மோட்டார்"])) {
+  if (has(t, ["engine", "motor", "injin", "injin", "இன்ஜின்", "இன்ஜின்", "எஞ்சின்", "எஞ்சின்", "இஞ்சின்", "இஞ்சின்", "என்ஜின்", "மோட்டார்"])) {
     return { kind: "engine" };
   }
 
@@ -44,12 +44,12 @@ export function matchQuestion(raw: string, condition: Condition): Intent {
     if (has(t, REAR)) return { kind: "part", part: "taillight" };
     return { kind: "part", part: worstIn(GROUP_PARTS.light, condition) };
   }
-  if (has(t, ["tyre", "tire", "tyer", "tayar", "taayar", "wheel", "puncture", "air pressure", "டயர்", "டையர்", "சக்கரம்", "பஞ்சர்"])) {
+  if (has(t, ["tyre", "tire", "tyer", "tayar", "taayar", "wheel", "puncture", "air pressure", "டயர்", "டயர்", "டையர்", "டையர்", "சக்கரம்", "பஞ்சர்"])) {
     if (has(t, FRONT)) return { kind: "part", part: "tyreFront" };
     if (has(t, REAR)) return { kind: "part", part: "tyreRear" };
     return { kind: "part", part: worstIn(GROUP_PARTS.tyre, condition) };
   }
-  if (has(t, ["brake", "break", "பிரேக்", "ப்ரேக்"])) {
+  if (has(t, ["brake", "break", "பிரேக்", "பிரேக", "ப்ரேக்", "ப்ரேக"])) {
     if (has(t, FRONT)) return { kind: "part", part: "brakeFront" };
     if (has(t, REAR)) return { kind: "part", part: "brakeRear" };
     return { kind: "part", part: worstIn(GROUP_PARTS.brake, condition) };
