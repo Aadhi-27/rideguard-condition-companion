@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import capturedCSS from "../styles/pages/family.css?raw";
 import { clearFamilyAlerts, readFamilyAlerts, type FamilyAlert } from "@/lib/scooter/familyAlerts";
