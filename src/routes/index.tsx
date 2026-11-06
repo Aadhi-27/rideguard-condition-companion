@@ -465,7 +465,7 @@ function Index() {
                     <span className={"h-3 w-3 shrink-0 rounded-full " + dotClass(st) + (st === "fault" ? " rg-dot-fault" : "")} />
                     <span className="truncate text-sm font-semibold">{p.name[lang]}</span>
                   </div>
-                  <p className="mt-1 truncate text-xs text-muted-foreground">{s.issue}</p>
+                  <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{s.issue}</p>
                 </button>
               );
             })}
