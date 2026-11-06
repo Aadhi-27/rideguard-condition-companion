@@ -414,7 +414,7 @@ function Index() {
 
           {/* Mic + typed question */}
           <div className="mt-3 flex items-center gap-3">
-            {canListen() && (
+            {mounted && canListen() && (
               <button
                 type="button"
                 onClick={phase === "listening" ? () => { micStop.current?.(); setPhase("idle"); } : listen}
