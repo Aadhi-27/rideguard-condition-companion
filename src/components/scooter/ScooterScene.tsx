@@ -308,13 +308,13 @@ export default function ScooterScene(props: SceneProps) {
   return (
     <>
       <Canvas flat dpr={[1, 2]} camera={{ position: HOME_POS.toArray(), fov: 42, near: 0.05, far: 60 }}
-        raycaster={{ params: { Points: { threshold: 0.065 }, Line: { threshold: 1 } } }}>
+        raycaster={{ params: { Points: { threshold: 0.065 }, Line: { threshold: 1 }, Mesh: {}, LOD: {}, Sprite: {} } }}>
         <Particles {...props} exploded={exploded} rotating={rotating} command={command} />
         <OrbitControls makeDefault enablePan={false} enableDamping dampingFactor={0.08}
           autoRotate={rotating} autoRotateSpeed={0.7} minDistance={1.2} maxDistance={9}
           target={HOME_TARGET.toArray()} />
       </Canvas>
-      <div className="absolute bottom-16 left-1/2 flex -translate-x-1/2 gap-1 rounded-lg rg-chip p-1" role="group" aria-label="Scooter view">
+      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1 rounded-lg rg-chip p-1" role="group" aria-label="Scooter view">
         <Button size="icon" variant="ghost" aria-label="Zoom in" title="Zoom in" onClick={() => control("in")}><ZoomIn /></Button>
         <Button size="icon" variant="ghost" aria-label="Zoom out" title="Zoom out" onClick={() => control("out")}><ZoomOut /></Button>
         <Button size="icon" variant="ghost" aria-label="Reset view" title="Reset view" onClick={() => control("home")}><RotateCcw /></Button>
