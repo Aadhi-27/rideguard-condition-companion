@@ -1,0 +1,11 @@
+{
+  "scope": "Integrate the supplied scooter visualization only; do not migrate the standalone application.",
+  "capabilities": [
+    {"capability":"Scooter geometry and 17 part groups","source":"src/models/scooter.js and src/lib/sampling.js","outcome":"integrate","status":"pending","next_action":"Adapt source geometry to the existing typed scene API."},
+    {"capability":"Selection, health coloring and exploded view","source":"src/models/catalog.js and src/ride/health.js","outcome":"integrate","status":"pending","next_action":"Use existing condition data and inspection handlers without a second health store."},
+    {"capability":"Standalone pages, model catalog and hand camera","source":"index.html, src/app.js and src/hands.js","outcome":"excluded by requested scope","status":"accepted","next_action":"Keep existing routes and camera-free voice screen."},
+    {"capability":"Source AI server and providers","source":"server.mjs","outcome":"excluded by requested scope","status":"accepted","next_action":"Preserve the existing voice and explanation implementation; import no source secrets or server."},
+    {"capability":"Schema, records, auth identities and uploaded storage","source":"archive inspection and relevant source modules","outcome":"not part of the visualization integration","status":"not applicable","next_action":"No database or identity migration."},
+    {"capability":"Verification","source":"existing app and supplied source","outcome":"verify","status":"pending","next_action":"Test 17 part mappings and check rendering, selection, colors, camera interaction and existing routes."}
+  ]
+}

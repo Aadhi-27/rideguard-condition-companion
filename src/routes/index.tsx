@@ -312,6 +312,8 @@ function Index() {
                   engineView={engineView}
                   themeKey={dark ? "dark" : "light"}
                   onReady={() => setSceneReady(true)}
+                  onSelect={(id) => { void askPart(id); }}
+                  onReset={() => { setFocus(null); setEngineView(false); }}
                 />
               </Suspense>
             )}
@@ -341,7 +343,7 @@ function Index() {
               </span>
             </div>
             {probs.some((p) => p.urgency === "stop") && (
-              <p className="rg-chip rg-dot-fault absolute inset-x-3 bottom-3 rounded-xl px-3 py-2 text-center text-sm font-bold">
+              <p className="rg-chip rg-dot-fault absolute inset-x-3 bottom-14 rounded-xl px-3 py-2 text-center text-sm font-bold">
                 {lang === "ta" ? "இந்ந சமயம் ஓடட வேண்டடாம" : "Do not ride now"}
               </p>
             )}
