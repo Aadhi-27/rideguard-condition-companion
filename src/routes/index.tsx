@@ -312,6 +312,8 @@ function Index() {
                   engineView={engineView}
                   themeKey={dark ? "dark" : "light"}
                   onReady={() => setSceneReady(true)}
+                  onSelect={(id) => { void askPart(id); }}
+                  onReset={() => { setFocus(null); setEngineView(false); }}
                 />
               </Suspense>
             )}
