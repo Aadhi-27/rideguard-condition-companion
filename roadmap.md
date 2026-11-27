@@ -1,6 +1,6 @@
-# Scooter integration
+# Kavi home replacement
 
-- [x] Integrate the supplied scooter geometry and source explode offsets with existing health data.
-- [x] Wire direct part picking and camera controls inside the existing 3D screen.
-- [x] Verify 17 parts, health states, exploded view, rotation, zoom and existing navigation.
-- [x] Summarize changed files, preserved features and any verification limits.
+- [ ] Copy the Kavi viewer and its ask, tts, and health services.
+- [ ] Replace only the home screen and remove unused old scooter implementation.
+- [ ] Preserve companion links and verify all other pages remain unchanged.
+- [ ] Verify the live scooter, question response, spoken audio, and preview checks.
