@@ -16,6 +16,9 @@ import { Route as FamilyRouteImport } from './routes/family'
 import { Route as NearbyRouteImport } from './routes/nearby'
 import { Route as SosRouteImport } from './routes/sos'
 import { Route as TrackingRouteImport } from './routes/tracking'
+import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
+import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
+import { Route as ApiPublicTtsRouteImport } from './routes/api/public/tts'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +55,21 @@ const TrackingRoute = TrackingRouteImport.update({
   path: '/tracking',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
+  id: '/api/public/ask',
+  path: '/api/public/ask',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHealthRoute = ApiPublicHealthRouteImport.update({
+  id: '/api/public/health',
+  path: '/api/public/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTtsRoute = ApiPublicTtsRouteImport.update({
+  id: '/api/public/tts',
+  path: '/api/public/tts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +79,9 @@ export interface FileRoutesByFullPath {
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/tts': typeof ApiPublicTtsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +91,9 @@ export interface FileRoutesByTo {
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/tts': typeof ApiPublicTtsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +104,9 @@ export interface FileRoutesById {
   '/nearby': typeof NearbyRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/public/ask': typeof ApiPublicAskRoute
+  '/api/public/health': typeof ApiPublicHealthRoute
+  '/api/public/tts': typeof ApiPublicTtsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +118,9 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/sos'
     | '/tracking'
+    | '/api/public/ask'
+    | '/api/public/health'
+    | '/api/public/tts'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +130,9 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/sos'
     | '/tracking'
+    | '/api/public/ask'
+    | '/api/public/health'
+    | '/api/public/tts'
   id:
     | '__root__'
     | '/'
@@ -109,6 +142,9 @@ export interface FileRouteTypes {
     | '/nearby'
     | '/sos'
     | '/tracking'
+    | '/api/public/ask'
+    | '/api/public/health'
+    | '/api/public/tts'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +155,9 @@ export interface RootRouteChildren {
   NearbyRoute: typeof NearbyRoute
   SosRoute: typeof SosRoute
   TrackingRoute: typeof TrackingRoute
+  ApiPublicAskRoute: typeof ApiPublicAskRoute
+  ApiPublicHealthRoute: typeof ApiPublicHealthRoute
+  ApiPublicTtsRoute: typeof ApiPublicTtsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +211,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TrackingRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/ask': {
+      id: '/api/public/ask'
+      path: '/api/public/ask'
+      fullPath: '/api/public/ask'
+      preLoaderRoute: typeof ApiPublicAskRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/health': {
+      id: '/api/public/health'
+      path: '/api/public/health'
+      fullPath: '/api/public/health'
+      preLoaderRoute: typeof ApiPublicHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tts': {
+      id: '/api/public/tts'
+      path: '/api/public/tts'
+      fullPath: '/api/public/tts'
+      preLoaderRoute: typeof ApiPublicTtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +243,9 @@ const rootRouteChildren: RootRouteChildren = {
   NearbyRoute: NearbyRoute,
   SosRoute: SosRoute,
   TrackingRoute: TrackingRoute,
+  ApiPublicAskRoute: ApiPublicAskRoute,
+  ApiPublicHealthRoute: ApiPublicHealthRoute,
+  ApiPublicTtsRoute: ApiPublicTtsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
