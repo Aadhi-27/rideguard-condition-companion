@@ -270,6 +270,7 @@ class App {
     this.projView = mul4(this.proj, translate4(this.offX * (1 - 0.45 * this.explode), this.offY, -this.dist / this.zoom));
 
     // 7. parts: screen anchors, point-to-pick (dwell), pinch-to-pull, quiz, cut-away plane
+    this.lastPose = { rot, exCenter, scale, formed, machine };
     this.computeAnchors(formed && machine && m, rot, exCenter, scale);
     this.updatePicking(t, pointing, formed && machine);
     this.pullAmt += ((this.pulled && this.sel >= 0 ? 1 : 0) - this.pullAmt) * (1 - Math.exp(-dt * 6));
@@ -326,6 +327,46 @@ class App {
     for (const a of this.anchors) { const d = Math.hypot(a.px - x, a.py - y); if (d < bd) { bd = d; best = a.li; } }
     return best;
   }
+  /** Pick the nearest selectable 3D part directly from projected part particles (catches mirrors, dual indicators, tyres, and overlapping parts cleanly). */
+  pickPartAt(x, y, maxPx = 44 * CFG.dpr) {
+    const m = this.model, pose = this.lastPose;
+    if (!m?.target || !m?.offset || !m?.pick || !pose?.formed || !pose?.machine) {
+      return this.nearestAnchor(x, y, 70 * CFG.dpr);
+    }
+    const { target, offset, pick, n } = m;
+    const { rot, exCenter, scale } = pose;
+    const W = this.overlay.width, H = this.overlay.height, P = this.projView;
+    const step = Math.max(1, Math.floor(n / 6000));
+    const maxDist2 = maxPx * maxPx;
+    let best = -1, bestScore = Infinity;
+
+    for (let i = 0; i < n; i += step) {
+      const li = pick[i];
+      if (!(li >= 0)) continue;
+      const o = i * 4, j = i * 3;
+      const stage = offset[o + 3];
+      const s0 = clamp((this.explode - stage) / Math.max(1 - stage, 1e-3), 0, 1);
+      const s = s0 * s0 * (3 - 2 * s0);
+      const q = [
+        (target[j] + offset[o] * s - exCenter[0] * this.explode) * scale,
+        (target[j + 1] + offset[o + 1] * s - exCenter[1] * this.explode) * scale,
+        (target[j + 2] + offset[o + 2] * s - exCenter[2] * this.explode) * scale,
+      ];
+      const w = matVec(rot, q);
+      if (li === this.sel) w[2] += 0.5 * this.pullAmt;
+      const [nx, ny, depth] = project(P, w);
+      if (!(depth > 0.05)) continue;
+      const px = (nx * 0.5 + 0.5) * W, py = (0.5 - ny * 0.5) * H;
+      const dx = px - x, dy = py - y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= maxDist2) {
+        // Combine screen proximity with slight front-depth bias so foreground parts win over background ones
+        const score = d2 + depth * 12 * CFG.dpr;
+        if (score < bestScore) { bestScore = score; best = Math.round(li); }
+      }
+    }
+    return best >= 0 ? best : this.nearestAnchor(x, y, 70 * CFG.dpr);
+  }
   updatePicking(t, pointing, active) {
     const ctl = this.ctl, dpr = CFG.dpr;
     this.pointer = null;
@@ -354,7 +395,7 @@ class App {
     this.say(`${L.label}. ${L.info}.`);
     this.toast(`☝ ${L.label} — ${L.info}`);
   }
-  deselect() { this.sel = -1; this.pulled = false; }
+  deselect() { this.sel = -1; this.pulled = false; this.rg?.onDeselect?.(); }
   say(text) { this.spoken.push(text); if (this.voiceOn) speak(text); }
 
   // ------------------------------------------------------------ quiz: "find the hippocampus"
@@ -749,18 +790,24 @@ class App {
       else this.manualExplode = clamp(this.manualExplode - Math.sign(e.deltaY) * 0.08, 0, 1);
     }, { passive: false });
     let drag = null;
-    const px = (e) => [e.clientX * CFG.dpr, e.clientY * CFG.dpr];
-    this.canvas.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, yaw: this.dragYaw, moved: false }; this.canvas.setPointerCapture(e.pointerId); });
+    const px = (e) => {
+      const r = this.canvas.getBoundingClientRect();
+      return [(e.clientX - r.left) * CFG.dpr, (e.clientY - r.top) * CFG.dpr];
+    };
+    this.canvas.addEventListener('pointerdown', (e) => {
+      drag = { x: e.clientX, y: e.clientY, yaw: this.dragYaw, moved: false };
+      try { this.canvas.setPointerCapture(e.pointerId); } catch { /* synthetic or unsupported */ }
+    });
     this.canvas.addEventListener('pointermove', (e) => {
-      if (drag) { if (Math.abs(e.clientX - drag.x) > 4) drag.moved = true; this.dragYaw = drag.yaw + (e.clientX - drag.x) * 0.008; }
+      if (drag) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) > 5) drag.moved = true; this.dragYaw = drag.yaw + (e.clientX - drag.x) * 0.008; }
       else if (this.cut.on && !this.ctl.handVisible(this.t)) {
         const c0 = project(this.projView, [0, 0, 0]), rr = this.globeRadiusPx();
         this.cut.target = clamp((px(e)[0] - (c0[0] * 0.5 + 0.5) * this.overlay.width) / rr, -1.25, 1.25);
       }
     });
     this.canvas.addEventListener('pointerup', (e) => {
-      if (drag && !drag.moved && this.anchors.length) {             // click = pick the nearest part
-        const [x, y] = px(e), li = this.nearestAnchor(x, y, 70 * CFG.dpr);
+      if (drag && !drag.moved && (this.anchors.length || this.model?.pick)) { // click = pick the clicked 3D component
+        const [x, y] = px(e), li = this.pickPartAt(x, y);
         if (li >= 0) this.selectPart(li, 'click'); else if (!this.quiz) this.deselect();
       }
       drag = null;

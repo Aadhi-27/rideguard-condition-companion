@@ -34,51 +34,39 @@ export const explainCondition = createServerFn({ method: "POST" })
   .inputValidator((data: unknown) => input.parse(data))
   .handler(async ({ data }) => {
     try {
-      const { generateResponse } = await import("@lovable.dev/ai-gateway");
-      const res = await generateResponse({
-        model: "openai/gpt-6-astra",
-        instructions: SYSTEM,
-        reasoning: { effort: "low" },
-        max_output_tokens: 600,
-        input: [
-          {
-            role: "user",
-            content: `Answer as JSON with keys "line" and "speech".\nlanguage: ${data.lang}\nmode: ${data.mode}\nowner asked: ${data.question ?? "(tapped a button)"}\nvehicle data (worst first):\n${JSON.stringify(data.items)}`,
-          },
-        ],
-        text: {
-          format: {
-            type: "json_schema",
-            name: "answer",
-            strict: true,
-            schema: {
-              type: "object",
-              additionalProperties: false,
-              properties: { line: { type: "string" }, speech: { type: "string" } },
-              required: ["line", "speech"],
+      const { ThinkingLevel, Type } = await import("@google/genai");
+      const { getGeminiClient, hasGeminiApiKey } = await import("./gemini.server");
+      if (!hasGeminiApiKey()) return { ok: false as const };
+      const ai = getGeminiClient();
+      const res = await ai.models.generateContent({
+        model: "gemini-4-hydrogen",
+        contents: `Answer as JSON with keys "line" and "speech".\nlanguage: ${data.lang}\nmode: ${data.mode}\nowner asked: ${data.question ?? "(tapped a button)"}\nvehicle data (worst first):\n${JSON.stringify(data.items)}`,
+        config: {
+          systemInstruction: SYSTEM,
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: Type.OBJECT,
+            properties: {
+              line: { type: Type.STRING },
+              speech: { type: Type.STRING },
             },
+            required: ["line", "speech"],
           },
+          thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
         },
       });
-      const text = extractText(res);
+      const text = (res.text ?? "").trim();
       const parsed = JSON.parse(text) as { line?: unknown; speech?: unknown };
-      if (typeof parsed.line !== "string" || typeof parsed.speech !== "string") return { ok: false as const };
-      return { ok: true as const, line: parsed.line.slice(0, 80), speech: parsed.speech.slice(0, 900) };
+      if (typeof parsed.line !== "string" || typeof parsed.speech !== "string") {
+        return { ok: false as const };
+      }
+      return {
+        ok: true as const,
+        line: parsed.line.slice(0, 80),
+        speech: parsed.speech.slice(0, 900),
+      };
     } catch (error) {
       console.error("explainCondition failed", error instanceof Error ? error.message : error);
       return { ok: false as const };
     }
   });
-
-function extractText(res: unknown): string {
-  const out = (res as { output?: unknown[] }).output ?? [];
-  for (const entry of out) {
-    const content = (entry as { type?: string; content?: unknown[] }).content;
-    if ((entry as { type?: string }).type !== "message" || !Array.isArray(content)) continue;
-    for (const c of content) {
-      const part = c as { type?: string; text?: string };
-      if (part.type === "output_text" && typeof part.text === "string") return part.text;
-    }
-  }
-  return "";
-}

@@ -85,26 +85,85 @@ export function speak(text) {
   return true;
 }
 
-/** Best installed voice for a BCP-47 tag such as 'ta-IN' (exact match, then same language), or null. */
-export function pickVoice(bcp) {
-  if (!('speechSynthesis' in window)) return null;
-  const vs = window.speechSynthesis.getVoices(), want = bcp.toLowerCase(), base = want.split('-')[0];
-  const norm = (v) => v.lang.replace('_', '-').toLowerCase();
-  return vs.find((v) => norm(v) === want) || vs.find((v) => norm(v).startsWith(base)) || null;
+function normalizeVoiceLang(tag) {
+  return String(tag || '').trim().replace(/_/g, '-').toLowerCase();
 }
 
-/** Read text aloud in a given language. Resolves {ok, voice} when it ends; voice=false when no voice matches the language. */
-export function speakLang(text, bcp = 'en-IN') {
+export function scoreVoice(v, bcp) {
+  const want = normalizeVoiceLang(bcp), base = want.split('-')[0], vLang = normalizeVoiceLang(v?.lang);
+  if (!base || !vLang) return -1;
+  if (vLang !== base && !vLang.startsWith(`${base}-`)) return -1;
+  let score = vLang === want ? 100 : (vLang.endsWith('-in') ? 60 : 30);
+  if (/natural|neural|online/i.test(v.name || '')) score += 25;
+  if (/microsoft|google|siri|wavenet/i.test(v.name || '')) score += 15;
+  if (v.localService) score += 5;
+  if (v.default) score += 2;
+  return score;
+}
+
+/** Wait briefly for speechSynthesis.getVoices() + voiceschanged when browsers populate voices asynchronously. */
+export function loadVoices({ timeoutMs = 800 } = {}) {
+  if (!('speechSynthesis' in window) || typeof window.speechSynthesis.getVoices !== 'function') {
+    return Promise.resolve([]);
+  }
+  const synth = window.speechSynthesis;
+  const current = synth.getVoices() || [];
+  if (current.length > 0) return Promise.resolve(current);
   return new Promise((resolve) => {
-    if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') { resolve({ ok: false, voice: false }); return; }
-    const synth = window.speechSynthesis;
+    let settled = false, timer = 0;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      if (typeof synth.removeEventListener === 'function') synth.removeEventListener('voiceschanged', onChanged);
+      resolve(synth.getVoices() || []);
+    };
+    const onChanged = () => { if ((synth.getVoices() || []).length > 0) finish(); };
+    if (typeof synth.addEventListener === 'function') synth.addEventListener('voiceschanged', onChanged);
+    timer = setTimeout(finish, timeoutMs);
+    if ((synth.getVoices() || []).length > 0) finish();
+  });
+}
+
+/** Best installed voice for a BCP-47 tag such as 'ta-IN' (never returns an unrelated language), or null. */
+export function pickVoice(bcp, voices) {
+  if (!('speechSynthesis' in window) && !voices) return null;
+  const vs = voices || window.speechSynthesis.getVoices() || [];
+  let best = null, bestScore = -1;
+  for (const v of vs) {
+    const s = scoreVoice(v, bcp);
+    if (s > bestScore) { bestScore = s; best = v; }
+  }
+  return bestScore >= 0 ? best : null;
+}
+
+/** Read text aloud in a given language. Resolves {ok, voice, matchedVoice, reason}; never substitutes an unrelated language. */
+export async function speakLang(text, bcp = 'en-IN', { timeoutMs = 800, forceRefresh = false } = {}) {
+  if (!text || !('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') {
+    return { ok: false, voice: false, matchedVoice: null, reason: 'unsupported' };
+  }
+  const synth = window.speechSynthesis;
+  const voices = await loadVoices({ timeoutMs, forceRefresh });
+  const v = pickVoice(bcp, voices);
+  if (!v) return { ok: false, voice: false, matchedVoice: null, reason: 'no-matching-voice' };
+
+  return await new Promise((resolve) => {
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text), v = pickVoice(bcp);
-    u.lang = bcp; if (v) u.voice = v; u.rate = 0.98;
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = v.lang || bcp;
+    u.voice = v;
+    u.rate = normalizeVoiceLang(bcp).startsWith('ta') ? 0.95 : 0.98;
     let done = false;
-    const fin = (ok) => { if (!done) { done = true; resolve({ ok, voice: !!v }); } };
-    u.onend = () => fin(true); u.onerror = () => fin(false);
-    setTimeout(() => fin(true), Math.max(5000, text.length * 130));          // never hang if the browser drops the end event
+    const fin = (ok, reason) => {
+      if (!done) {
+        done = true;
+        clearTimeout(timer);
+        resolve({ ok, voice: true, matchedVoice: v.name, reason });
+      }
+    };
+    u.onend = () => fin(true, 'spoken');
+    u.onerror = () => fin(false, 'playback-error');
+    const timer = setTimeout(() => fin(true, 'spoken'), Math.max(5000, text.length * 130));
     synth.speak(u);
   });
 }

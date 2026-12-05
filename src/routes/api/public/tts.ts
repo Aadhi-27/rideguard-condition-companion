@@ -1,33 +1,91 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { generateSpeech, GatewayError } from "@lovable.dev/ai-gateway";
-import { cfg, pcmToWav, json, limited, readJson } from "@/lib/kavi.server";
+import {
+  formatGeminiError,
+  getGeminiClient,
+  hasGeminiApiKey,
+  isTransientGeminiError,
+  withGeminiTimeout,
+} from "@/lib/gemini.server";
+import { cfg, checkOrigin, json, limited, pcmToWav, readJson, ttsSchema } from "@/lib/kavi.server";
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export const Route = createFileRoute("/api/public/tts")({
   server: {
     handlers: {
       POST: async ({ request }) => {
+        const originDenied = checkOrigin(request);
+        if (originDenied) return originDenied;
+
         const c = cfg();
-        if (limited(request, c.limit)) return json(429, { error: "too many requests, wait a minute" });
-        const body = await readJson(request);
-        if (!body) return json(400, { error: "bad request" });
-        const text = String(body["text"] || "").slice(0, 900);
-        if (!text.trim()) return json(400, { error: "no text" });
-        try {
-          const r = await generateSpeech({
-            model: "google/gemini-2.5-flash-tts",
-            contents: [{ role: "user", parts: [{ text }] }],
-            generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: c.ttsVoice } } } },
-          });
-          let audio = new Uint8Array(await (await r.blob()).arrayBuffer());
-          const riff = String.fromCharCode(...audio.subarray(0, 4)) === "RIFF";
-          if (!riff && !/mpeg|mp3|ogg|wav/i.test(r.contentType)) audio = pcmToWav(audio);
-          const type = riff || !/mpeg|mp3|ogg/i.test(r.contentType) ? "audio/wav" : r.contentType;
-          return new Response(audio, { status: 200, headers: { "Content-Type": type, "Cache-Control": "no-store" } });
-        } catch (e) {
-          console.warn("TTS request failed:", e instanceof GatewayError ? e.code : (e as Error).message);
-          return json(502, { error: "TTS request failed" });
+        if (limited(request, c.limit, "tts")) {
+          return json(429, { error: "too many requests, wait a minute" });
         }
+        if (!hasGeminiApiKey()) return json(503, { error: "GEMINI_API_KEY is not configured" });
+
+        const raw = await readJson(request);
+        const parsedBody = ttsSchema.safeParse(raw);
+        if (!parsedBody.success) return json(400, { error: "bad request" });
+
+        const { text } = parsedBody.data;
+        const ai = getGeminiClient("v1beta");
+        let lastError: unknown = null;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const response = await withGeminiTimeout(
+              ai.models.generateContent({
+                model: "gemini-3.8-flash-lite-tts",
+                contents: [{ role: "user", parts: [{ text }] }],
+                config: {
+                  responseModalities: ["AUDIO"],
+                  speechConfig: {
+                    voiceConfig: {
+                      prebuiltVoiceConfig: { voiceName: c.ttsVoice },
+                    },
+                  },
+                },
+              }),
+              20_000,
+              "Gemini TTS request",
+            );
+
+            const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+            if (!base64Audio) {
+              lastError = new Error("TTS returned no audio");
+              if (attempt === 0) {
+                await sleep(250);
+                continue;
+              }
+              return json(502, { error: "TTS returned no audio" });
+            }
+
+            const decoded = new Uint8Array(Buffer.from(base64Audio, "base64"));
+            const isRiff =
+              decoded.length >= 4 &&
+              String.fromCharCode(decoded[0], decoded[1], decoded[2], decoded[3]) === "RIFF";
+            const audio = isRiff ? decoded : pcmToWav(decoded);
+
+            return new Response(audio, {
+              status: 200,
+              headers: { "Content-Type": "audio/wav", "Cache-Control": "no-store" },
+            });
+          } catch (e) {
+            lastError = e;
+            console.warn("Gemini TTS request failed:", e instanceof Error ? e.message : e);
+            if (attempt === 0 && isTransientGeminiError(e)) {
+              await sleep(250);
+              continue;
+            }
+            const formatted = formatGeminiError(e, "TTS request failed");
+            return json(formatted.status, { error: formatted.message });
+          }
+        }
+
+        const formatted = formatGeminiError(lastError, "TTS request failed");
+        return json(formatted.status, { error: formatted.message });
       },
     },
   },
 });
+

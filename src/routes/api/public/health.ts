@@ -1,6 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { json } from "@/lib/kavi.server";
+import { hasGeminiApiKey } from "@/lib/gemini.server";
 
 export const Route = createFileRoute("/api/public/health")({
-  server: { handlers: { GET: async () => json(200, { ai: true, tts: true }) } },
+  server: {
+    handlers: {
+      GET: async () => {
+        const hasAi = hasGeminiApiKey();
+        return json(200, {
+          ai: hasAi,
+          tts: hasAi,
+          mode: hasAi ? "live" : "fallback",
+          ...(hasAi
+            ? {}
+            : {
+                message:
+                  "GEMINI_API_KEY is not configured in server environment variables. Built-in fallback answers will be used automatically.",
+              }),
+        });
+      },
+    },
+  },
 });

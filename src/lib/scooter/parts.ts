@@ -346,3 +346,270 @@ export const STATUS_WORD: Record<Status, Record<Lang, string>> = {
   warn: { en: "Check soon", ta: "கவனிக்கணும்" },
   fault: { en: "Problem", ta: "பிரச்சனை" },
 };
+
+export const SCOOTER_CONDITION_STORAGE_KEY = "rideguard.condition";
+
+function isStatus(value: unknown): value is Status {
+  return value === "ok" || value === "warn" || value === "fault";
+}
+
+/** Reads the latest WonderSnap scooter condition snapshot from localStorage, falling back to demoCondition(). */
+export function readScooterCondition(): Condition {
+  const base = demoCondition();
+  if (typeof window === "undefined") return base;
+  try {
+    const raw = window.localStorage.getItem(SCOOTER_CONDITION_STORAGE_KEY);
+    if (!raw) return base;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return base;
+    for (const id of PART_IDS) {
+      if (isStatus(parsed[id])) {
+        base[id] = parsed[id];
+      }
+    }
+    return base;
+  } catch {
+    return base;
+  }
+}
+
+export type Severity = "normal" | "medium" | "high";
+
+export function severityForStatus(status: Status): Severity {
+  if (status === "fault") return "high";
+  if (status === "warn") return "medium";
+  return "normal";
+}
+
+export const RIDE_SAFETY_DETAIL: Record<Urgency, Record<Lang, string>> = {
+  ride: {
+    en: "Safe to ride.",
+    ta: "வண்டியை பாதுகாப்பாக ஓட்டலாம்.",
+  },
+  soon: {
+    en: "Safe for short rides, but get this serviced soon.",
+    ta: "கவனமாக ஓட்டலாம்; விரைவில் சர்வீஸ் செய்யுங்கள்.",
+  },
+  stop: {
+    en: "Do not ride until this issue is fixed.",
+    ta: "சரி செய்யும் வரை வண்டியை ஓட்ட வேண்டாம்.",
+  },
+};
+
+export function rideSafetyForUrgency(urgency: Urgency, lang: Lang = "en"): string {
+  return RIDE_SAFETY_DETAIL[urgency][lang];
+}
+
+export interface ApiHealthReport {
+  id: PartId;
+  name: string;
+  status: Status;
+  severity: Severity;
+  issue: string;
+  cause: string;
+  action: string;
+  urgency: Urgency;
+  rideSafety: string;
+}
+
+export interface ScooterSummaryPayload {
+  totalParts: number;
+  okCount: number;
+  warningCount: number;
+  faultCount: number;
+  okParts: string[];
+  warningParts: string[];
+  faultParts: string[];
+  highestPriorityPartId: PartId | null;
+  overallRideSafety: string;
+}
+
+export interface FullScanPayload {
+  okParts: string[];
+  warningParts: string[];
+  faultParts: string[];
+  highestPriorityIssues: ApiHealthReport[];
+  recommendedRideSafety: string;
+}
+
+export function buildSelectedPartContext(
+  id: PartId,
+  condition: Condition = readScooterCondition(),
+  lang: Lang = "en",
+): ApiHealthReport {
+  const rep = report(id, condition, lang);
+  return {
+    id: rep.id,
+    name: rep.name,
+    status: rep.status,
+    severity: severityForStatus(rep.status),
+    issue: rep.issue,
+    cause: rep.cause,
+    action: rep.action,
+    urgency: rep.urgency,
+    rideSafety: rideSafetyForUrgency(rep.urgency, lang),
+  };
+}
+
+/** Formats all 17 monitored parts into the report payload expected by /api/public/ask. */
+export function buildScooterHealthReports(condition: Condition = readScooterCondition()): ApiHealthReport[] {
+  return PART_IDS.map((id) => buildSelectedPartContext(id, condition, "en"));
+}
+
+export function buildScooterSummary(condition: Condition = readScooterCondition()): ScooterSummaryPayload {
+  const reports = buildScooterHealthReports(condition);
+  const okParts = reports.filter((r) => r.status === "ok").map((r) => r.name);
+  const warningParts = reports.filter((r) => r.status === "warn").map((r) => r.name);
+  const faultParts = reports.filter((r) => r.status === "fault").map((r) => r.name);
+  const activeProblems = problems(condition, "en");
+  const top = activeProblems[0] ?? null;
+  const overallRideSafety =
+    faultParts.length > 0
+      ? top?.urgency === "stop"
+        ? `Do not ride until urgent issues (${faultParts.join(", ")}) are fixed.`
+        : `Resolve critical issues (${faultParts.join(", ")}) before riding.`
+      : warningParts.length > 0
+        ? `Safe for short rides; service ${warningParts.join(", ")} soon.`
+        : "All 17 monitored parts are healthy. Safe to ride.";
+
+  return {
+    totalParts: reports.length,
+    okCount: okParts.length,
+    warningCount: warningParts.length,
+    faultCount: faultParts.length,
+    okParts,
+    warningParts,
+    faultParts,
+    highestPriorityPartId: top?.id ?? null,
+    overallRideSafety,
+  };
+}
+
+export function buildFullScanReport(condition: Condition = readScooterCondition()): FullScanPayload {
+  const summary = buildScooterSummary(condition);
+  const highestPriorityIssues = problems(condition, "en").map((p) =>
+    buildSelectedPartContext(p.id, condition, "en"),
+  );
+  return {
+    okParts: summary.okParts,
+    warningParts: summary.warningParts,
+    faultParts: summary.faultParts,
+    highestPriorityIssues,
+    recommendedRideSafety: summary.overallRideSafety,
+  };
+}
+
+export function summarizeCondition(condition: Condition = readScooterCondition()): {
+  faults: number;
+  warnings: number;
+  topProblem: PartReport | null;
+} {
+  let faults = 0;
+  let warnings = 0;
+  for (const id of PART_IDS) {
+    if (condition[id] === "fault") faults++;
+    else if (condition[id] === "warn") warnings++;
+  }
+  const activeProblems = problems(condition, "en");
+  return {
+    faults,
+    warnings,
+    topProblem: activeProblems[0] ?? null,
+  };
+}
+
+export function sanitizeForSpeech(text: string): string {
+  return String(text || "")
+    .replace(/\*\*+/g, "")
+    .replace(
+      /(?:\b(?:WHAT IS WRONG|WHY DOES IT MATTER|WHAT SHOULD THE RIDER DO|WHAT TO DO|RIDE SAFETY|SAFETY WARNING)\s*(?:\?\s*[:·-]?|[:·-])|\b(?:WHAT IS WRONG\?|WHY DOES IT MATTER\?|WHAT SHOULD THE RIDER DO\?)|\bWHY\s*[:·-])\s*/gi,
+      "",
+    )
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+export function buildConversationalFallback(
+  partId: PartId | null,
+  question: string,
+  condition: Condition,
+  lang: Lang = "en",
+): { answer: string; safetyWarning: string | null } {
+  const q = String(question || "").toLowerCase();
+  if (partId && PART_BY_ID[partId]) {
+    const rep = buildSelectedPartContext(partId, condition, lang);
+    const isWhy = /\bwhy\b|ஏன்|क्यों|ఎందుకు|എന്തുകൊണ്ട്|ಯಾಕೆ/.test(q);
+    const isTrip = /\b(travel|trip|km|kilomet|far|safe|ride)\b|ஓட்டலாமா|பாதுகாப்பா/.test(q);
+    const isTodo = /\b(what should i do|what do i do|how to fix|fix|repair|service)\b|என்ன செய்ய/.test(q);
+
+    const safetyWarning =
+      rep.status === "fault" || rep.urgency === "stop" ? rep.rideSafety : null;
+
+    if (lang === "ta") {
+      const lead = safetyWarning ? `பாதுகாப்பு எச்சரிக்கை: ${safetyWarning} ` : "";
+      return {
+        safetyWarning,
+        answer: `${lead}${rep.name}: ${rep.issue} ${rep.action} ${!safetyWarning ? rep.rideSafety : ""}`.trim(),
+      };
+    }
+
+    if (rep.status === "fault") {
+      return {
+        safetyWarning,
+        answer: `Safety warning: ${rep.rideSafety} Simulated telemetry shows a fault on your ${rep.name}: ${rep.issue} Possible reason: ${rep.cause} ${rep.action}`,
+      };
+    }
+    if (isWhy) {
+      return {
+        safetyWarning,
+        answer:
+          rep.status === "ok"
+            ? `Your ${rep.name} is healthy right now (${rep.issue}) with no issue detected in simulated telemetry.`
+            : `The ${rep.name} warning appears because ${rep.cause.charAt(0).toLowerCase() + rep.cause.slice(1)} (${rep.issue}) ${rep.action}`,
+      };
+    }
+    if (isTrip) {
+      return {
+        safetyWarning,
+        answer:
+          rep.status === "ok"
+            ? `Yes, your ${rep.name} looks healthy in simulated telemetry (${rep.issue}) and is safe for your ride. Just double-check any other flagged parts before a long trip.`
+            : `Based on the current warning on your ${rep.name} (${rep.issue}), I recommend addressing it before a longer trip. ${rep.action} ${rep.rideSafety}`,
+      };
+    }
+    if (isTodo) {
+      return {
+        safetyWarning,
+        answer: `For your ${rep.name} (${rep.issue}), here is what I recommend: ${rep.action} ${rep.rideSafety}`,
+      };
+    }
+    if (rep.status === "ok") {
+      return {
+        safetyWarning,
+        answer: `Your ${rep.name} is doing well! Simulated telemetry reads: ${rep.issue} No issue is detected right now, so follow your regular service schedule. Safe to ride!`,
+      };
+    }
+    return {
+      safetyWarning,
+      answer: `Your ${rep.name} currently has a warning: ${rep.issue} ${rep.cause} ${rep.action} ${rep.rideSafety}`,
+    };
+  }
+
+  const summary = buildScooterSummary(condition);
+  if (/(mileage|fuel|petrol|efficiency|average)/i.test(q)) {
+    return {
+      safetyWarning: null,
+      answer: `To get better fuel efficiency on a 125 cc scooter, keep tyre pressures at 29 psi front and 32 psi rear, keep your air filter clean, ride smoothly, and stay on top of engine oil changes. Right now simulated warnings on ${summary.warningParts.join(", ") || "none"} are also worth checking.`,
+    };
+  }
+  if (/(service|interval|maintenance|schedule|checkup|long ride|road safety|helmet)/i.test(q)) {
+    return {
+      safetyWarning: summary.faultCount > 0 ? summary.overallRideSafety : null,
+      answer: `For a 125 cc scooter, periodic service every 3,000 to 4,000 km keeps engine oil, spark plug, air filter, brakes, and CVT belt in top shape. Currently, simulated telemetry shows ${summary.faultCount} fault (${summary.faultParts.join(", ") || "none"}) and ${summary.warningCount} warning items (${summary.warningParts.join(", ") || "none"}).`,
+    };
+  }
+  return {
+    safetyWarning: null,
+    answer: `I'm Kavi, your RideGuard 125 cc scooter companion! I can help with your scooter's 17 monitored parts, maintenance tips, fuel efficiency, and riding safety. Right now, simulated telemetry shows ${summary.okCount} parts OK, ${summary.warningCount} warnings, and ${summary.faultCount} fault (${summary.faultParts.join(", ") || "none"}).`,
+  };
+}

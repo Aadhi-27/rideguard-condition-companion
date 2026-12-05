@@ -1,0 +1,11 @@
+{
+  "name": "RideGuard Condition Companion",
+  "description": "Tap a glowing part or speak in Tamil or English and Kavi explains what is wrong and what to do.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

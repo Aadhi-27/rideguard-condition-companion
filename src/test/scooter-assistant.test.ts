@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { matchQuestion } from "@/lib/scooter/intent";
+import { isContextualReference, matchQuestion } from "@/lib/scooter/intent";
 import { PART_IDS, demoCondition, okCondition, problems } from "@/lib/scooter/parts";
+// @ts-expect-error WonderSnap plain JS module under public/rideguard/src/ride/health.js
+import { PARTS, match as matchWonderSnap } from "../../public/rideguard/src/ride/health.js";
 
 describe("Kavi question matching", () => {
   const c = demoCondition();
+
+  it("matches all 17 monitored component IDs across parts.ts and health.js", () => {
+    expect(PART_IDS).toHaveLength(17);
+    expect(PARTS.map((p: { id: string }) => p.id)).toEqual(PART_IDS);
+  });
 
   it("sends a plain tyre question to the tyre that needs attention", () => {
     expect(matchQuestion("is the tyre OK?", c)).toEqual({ kind: "part", part: "tyreRear" });
@@ -24,8 +31,13 @@ describe("Kavi question matching", () => {
     expect(matchQuestion("spark plug ok?", c)).toEqual({ kind: "part", part: "sparkPlug" });
   });
 
-  it("treats 'check everything' as a full scan and nonsense as unknown", () => {
+  it("treats fleet-wide problem questions as scan while keeping contextual follow-ups as unknown", () => {
     expect(matchQuestion("check everything", c)).toEqual({ kind: "scan" });
+    expect(matchQuestion("Which components have problems?", c)).toEqual({ kind: "scan" });
+    expect(matchWonderSnap("Which components have problems?")).toEqual({ kind: "scan" });
+    expect(isContextualReference("Why is this component showing an issue?")).toBe(true);
+    expect(matchQuestion("Why is this component showing an issue?", c)).toEqual({ kind: "unknown" });
+    expect(matchWonderSnap("Why is this component showing an issue?")).toBeNull();
     expect(matchQuestion("qwertyuiop", c)).toEqual({ kind: "unknown" });
   });
 });
