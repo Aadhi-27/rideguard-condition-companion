@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from "react";
@@ -103,8 +104,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [profileLoading, setProfileLoading] = useState(false);
   const [profileError, setProfileError] = useState<string | null>(null);
   const [schemaMissing, setSchemaMissing] = useState(false);
+  const profileReqIdRef = useRef(0);
 
   const loadProfileForUser = useCallback(async (nextUser: User | null) => {
+    const reqId = ++profileReqIdRef.current;
     const client = getSafeSupabaseClient();
     if (!client || !nextUser) {
       setProfile(null);
@@ -115,11 +118,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     setProfileLoading(true);
-    const res = await fetchOrCreateRiderProfile(client, nextUser);
-    setProfile(res.profile);
-    setProfileError(res.error);
-    setSchemaMissing(res.schemaMissing);
-    setProfileLoading(false);
+    setProfileError(null);
+    try {
+      const res = await fetchOrCreateRiderProfile(client, nextUser);
+      if (reqId !== profileReqIdRef.current) return;
+      setProfile(res.profile);
+      setProfileError(res.error);
+      setSchemaMissing(res.schemaMissing);
+    } catch (err) {
+      if (reqId !== profileReqIdRef.current) return;
+      setProfileError(err instanceof Error ? err.message : "Failed to load rider profile.");
+      setSchemaMissing(false);
+    } finally {
+      if (reqId === profileReqIdRef.current) {
+        setProfileLoading(false);
+      }
+    }
   }, []);
 
   useEffect(() => {
@@ -130,6 +144,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
+    let initialLoadedUserId: string | null = null;
 
     void client.auth
       .getSession()
@@ -141,6 +156,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           void loadProfileForUser(null);
           return;
         }
+        initialLoadedUserId = data.session.user.id;
         setSession(data.session);
         setStatus("authenticated");
         void loadProfileForUser(data.session.user);
@@ -152,10 +168,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         void loadProfileForUser(null);
       });
 
-    const { data: subscription } = client.auth.onAuthStateChange((_event, nextSession) => {
+    const { data: subscription } = client.auth.onAuthStateChange((event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
       setStatus(nextSession ? "authenticated" : "unauthenticated");
+      if (event === "INITIAL_SESSION" && nextSession?.user?.id && nextSession.user.id === initialLoadedUserId) {
+        return;
+      }
+      initialLoadedUserId = nextSession?.user?.id ?? null;
       void loadProfileForUser(nextSession?.user ?? null);
     });
 
@@ -210,7 +230,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: {
             full_name: input.fullName.trim(),
             phone: input.phone?.trim() ?? "",
-            vehicle_model: input.vehicleModel?.trim() || "125cc Scooter",
+            vehicle_model: input.vehicleModel?.trim() ?? "",
             vehicle_number: input.vehicleNumber?.trim().toUpperCase() ?? "",
             emergency_contact: input.emergencyContact?.trim() ?? "",
           },
@@ -222,18 +242,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.session && data.user) {
+        const reqId = ++profileReqIdRef.current;
         setSession(data.session);
         setStatus("authenticated");
         const upRes = await updateRiderProfile(client, data.user, {
           full_name: input.fullName.trim(),
           phone: input.phone?.trim() ?? "",
-          vehicle_model: input.vehicleModel?.trim() || "125cc Scooter",
+          vehicle_model: input.vehicleModel?.trim() ?? "",
           vehicle_number: input.vehicleNumber?.trim().toUpperCase() ?? "",
           emergency_contact: input.emergencyContact?.trim() ?? "",
         });
-        setProfile(upRes.profile);
-        setProfileError(upRes.error);
-        setSchemaMissing(upRes.schemaMissing);
+        if (reqId === profileReqIdRef.current) {
+          if (upRes.profile) {
+            setProfile(upRes.profile);
+          }
+          setProfileError(upRes.error);
+          setSchemaMissing(upRes.schemaMissing);
+        }
         return { ok: true };
       }
 
@@ -269,6 +294,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const signOut = useCallback(async () => {
+    ++profileReqIdRef.current;
     const client = getSafeSupabaseClient();
     if (client) {
       await client.auth.signOut();
@@ -276,6 +302,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(null);
     setProfile(null);
     setProfileError(null);
+    setSchemaMissing(false);
+    setProfileLoading(false);
     setStatus(client ? "unauthenticated" : "unconfigured");
   }, []);
 
@@ -290,16 +318,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!client || !user) {
         return { ok: false, error: "Sign in to save profile changes." };
       }
+      const reqId = ++profileReqIdRef.current;
       setProfileLoading(true);
-      const res = await updateRiderProfile(client, user, patch);
-      setProfile(res.profile);
-      setProfileError(res.error);
-      setSchemaMissing(res.schemaMissing);
-      setProfileLoading(false);
-      if (res.error) {
-        return { ok: false, error: res.error };
+      try {
+        const res = await updateRiderProfile(client, user, patch);
+        if (reqId === profileReqIdRef.current) {
+          if (res.profile) {
+            setProfile(res.profile);
+          }
+          setProfileError(res.error);
+          setSchemaMissing(res.schemaMissing);
+        }
+        if (res.error) {
+          return { ok: false, error: res.error };
+        }
+        return { ok: true };
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Failed to save rider profile.";
+        if (reqId === profileReqIdRef.current) {
+          setProfileError(message);
+        }
+        return { ok: false, error: message };
+      } finally {
+        if (reqId === profileReqIdRef.current) {
+          setProfileLoading(false);
+        }
       }
-      return { ok: true };
     },
     [session?.user],
   );

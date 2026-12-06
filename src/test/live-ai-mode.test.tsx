@@ -569,7 +569,7 @@ describe("Live LLM primary mode with structured sections & automatic built-in fa
     expect(await screen.findByRole("alert")).toHaveTextContent("GEMINI_API_KEY is not configured");
     expect(screen.getByTestId("kavi-ai-mode-badge")).toHaveTextContent("Built-in fallback");
     expect(screen.getByText(/Rear tyre air is low, 24 psi/i)).toBeInTheDocument();
-    expect(screen.queryByText("RIDE SAFETY")).not.toBeInTheDocument();
+    expect(screen.getByText("RIDE SAFETY")).toBeInTheDocument();
   });
 
   it("validates structured askSchema and answerSchema payloads", () => {
@@ -1070,16 +1070,17 @@ describe("Natural conversational Kavi responses, history memory, safety warnings
     const askBtn = document.getElementById("rgAsk")!;
     const bodyEl = document.getElementById("rgBody")!;
 
-    // 1) Normal engine question -> structured WHAT IS WRONG? / WHY DOES IT MATTER? / WHAT SHOULD THE RIDER DO?
+    // 1) Normal engine question -> structured WHAT IS WRONG? / WHY DOES IT MATTER? / WHAT SHOULD THE RIDER DO? / RIDE SAFETY
     fireEvent.change(input, { target: { value: "How is my engine?" } });
     fireEvent.click(askBtn);
     await waitFor(() => {
       expect(bodyEl.textContent).toContain("WHAT IS WRONG?");
       expect(bodyEl.textContent).toContain("WHY DOES IT MATTER?");
       expect(bodyEl.textContent).toContain("WHAT SHOULD THE RIDER DO?");
+      expect(bodyEl.textContent).toContain("RIDE SAFETY");
       expect(bodyEl.textContent).toContain("Engine is running well, 78 degrees.");
     });
-    expect(bodyEl.querySelectorAll(".rg-row")).toHaveLength(3);
+    expect(bodyEl.querySelectorAll(".rg-row")).toHaveLength(4);
     expect(calls[0]).toMatchObject({ mode: "question", selectedPart: "engine" });
 
     // 2) Contextual follow-up -> remembers "engine" AND sends prior conversation history
@@ -1710,6 +1711,85 @@ describe("Urgent bug regressions: never get stuck on Thinking..., recover from c
       if (origTop) {
         Object.defineProperty(window, "top", origTop);
       }
+    }
+  });
+
+  it("supports Enter-key submission in Kavi and verifies all 17 components return 4 diagnostic sections", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url === "/api/public/health") {
+          return new Response(JSON.stringify({ ai: false, tts: false, mode: "builtin" }), {
+            status: 200,
+          });
+        }
+        return new Response(JSON.stringify({ error: "GEMINI_API_KEY is not configured" }), {
+          status: 503,
+        });
+      }),
+    );
+
+    const app = setupWonderSnapDom();
+    const rg = new RideAssistant(app);
+    await rg.healthPromise;
+
+    const input = document.getElementById("rgInput") as HTMLInputElement;
+    const bodyEl = document.getElementById("rgBody")!;
+
+    // Typing a question and pressing Enter triggers diagnostic response with all 4 sections
+    fireEvent.change(input, { target: { value: "How is my front brake?" } });
+    fireEvent.keyDown(input, { key: "Enter", code: "Enter", charCode: 13 });
+
+    await waitFor(() => {
+      expect(bodyEl.textContent).toContain("WHAT IS WRONG?");
+      expect(bodyEl.textContent).toContain("WHY DOES IT MATTER?");
+      expect(bodyEl.textContent).toContain("WHAT SHOULD THE RIDER DO?");
+      expect(bodyEl.textContent).toContain("RIDE SAFETY");
+    });
+    expect(bodyEl.querySelectorAll(".rg-row")).toHaveLength(4);
+
+    // Every one of the 17 parts on the scooter produces all 4 diagnostic sections
+    expect(PARTS).toHaveLength(17);
+    for (let idx = 0; idx < PARTS.length; idx++) {
+      rg.handlesPick(idx);
+      await waitFor(() => {
+        expect(document.getElementById("rgName")?.textContent).toBe(PARTS[idx].names.en);
+        const txt = bodyEl.textContent || "";
+        expect(txt).toContain("WHAT IS WRONG?");
+        expect(txt).toContain("WHY DOES IT MATTER?");
+        expect(txt).toContain("WHAT SHOULD THE RIDER DO?");
+        expect(txt).toContain("RIDE SAFETY");
+      });
+    }
+  });
+
+  it("detects both managed GEMINI_API_KEY and non-reserved Settings > Secrets keys on the server", async () => {
+    const { hasGeminiApiKey, getGeminiClient } = await import("@/lib/gemini.server");
+    const origGemini = process.env["GEMINI_API_KEY"];
+    const origGoogle = process.env["GOOGLE_API_KEY"];
+    const origRideguard = process.env["RIDEGUARD_GEMINI_API_KEY"];
+
+    try {
+      delete process.env["GEMINI_API_KEY"];
+      delete process.env["GOOGLE_API_KEY"];
+      delete process.env["RIDEGUARD_GEMINI_API_KEY"];
+      expect(hasGeminiApiKey()).toBe(false);
+
+      process.env["GOOGLE_API_KEY"] = "test-non-reserved-secret";
+      expect(hasGeminiApiKey()).toBe(true);
+      expect(() => getGeminiClient()).not.toThrow();
+
+      delete process.env["GOOGLE_API_KEY"];
+      process.env["RIDEGUARD_GEMINI_API_KEY"] = "test-custom-secret";
+      expect(hasGeminiApiKey()).toBe(true);
+      expect(() => getGeminiClient()).not.toThrow();
+    } finally {
+      if (origGemini !== undefined) process.env["GEMINI_API_KEY"] = origGemini;
+      else delete process.env["GEMINI_API_KEY"];
+      if (origGoogle !== undefined) process.env["GOOGLE_API_KEY"] = origGoogle;
+      else delete process.env["GOOGLE_API_KEY"];
+      if (origRideguard !== undefined) process.env["RIDEGUARD_GEMINI_API_KEY"] = origRideguard;
+      else delete process.env["RIDEGUARD_GEMINI_API_KEY"];
     }
   });
 });

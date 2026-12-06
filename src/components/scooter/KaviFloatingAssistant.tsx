@@ -1215,7 +1215,7 @@ export function KaviFloatingAssistant({
               {result.whatIsWrong ||
               result.why ||
               result.whatToDo ||
-              (resultMode !== "question" && result.rideSafety) ? (
+              result.rideSafety ? (
                 <div className="space-y-2 text-xs leading-relaxed">
                   {resultMode === "question" &&
                     matchedPartInfo &&
@@ -1257,14 +1257,16 @@ export function KaviFloatingAssistant({
                       <p className="text-sm text-foreground">{result.whatToDo}</p>
                     </div>
                   )}
-                  {resultMode !== "question" && (result.rideSafety || matchedPartInfo) && (
+                  {(result.rideSafety || matchedPartInfo || resultMode === "scan" || result.scope === "all") && (
                     <div>
                       <p className="text-[10px] font-bold tracking-wider text-muted-foreground uppercase">
                         RIDE SAFETY
                       </p>
                       <p className="text-sm text-foreground">
                         {result.rideSafety ||
-                          rideSafetyForUrgency(matchedPartInfo!.urgency, partsLang)}
+                          (matchedPartInfo
+                            ? rideSafetyForUrgency(matchedPartInfo.urgency, partsLang)
+                            : buildScooterSummary(condition).overallRideSafety)}
                       </p>
                     </div>
                   )}

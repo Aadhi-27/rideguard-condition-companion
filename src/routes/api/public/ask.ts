@@ -105,9 +105,9 @@ export const Route = createFileRoute("/api/public/ask")({
         const ai = getGeminiClient();
         let lastError: unknown = null;
         const attempts: Array<{ model: string; timeoutMs: number; thinkingLevel?: ThinkingLevel }> = [
-          { model: "gemini-3.1-flash-lite", timeoutMs: 9_000, thinkingLevel: ThinkingLevel.MINIMAL },
           { model: "gemini-4-hydrogen", timeoutMs: 9_000, thinkingLevel: ThinkingLevel.LOW },
-          { model: "gemini-3.1-flash-lite", timeoutMs: 7_000, thinkingLevel: ThinkingLevel.MINIMAL },
+          { model: "gemini-3.1-flash-lite", timeoutMs: 9_000, thinkingLevel: ThinkingLevel.MINIMAL },
+          { model: "gemini-4-hydrogen", timeoutMs: 7_000, thinkingLevel: ThinkingLevel.LOW },
         ];
 
         const unwrapResponseObject = (rawObj: unknown): Record<string, unknown> | null => {

@@ -1,14 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute, Link, useLocation, useSearch } from "@tanstack/react-router";
 import {
+  AlertTriangle,
+  Bike,
   Box,
   Camera,
   CheckCircle2,
+  Hash,
+  HeartHandshake,
   Home,
   MapPin,
   Minimize2,
   Moon,
+  Pencil,
+  Phone,
   Radar,
+  RefreshCw,
   Shield,
   ShieldCheck,
   Siren,
@@ -24,6 +31,7 @@ import { SubpageNav } from "@/components/SubpageNav";
 import { ServiceBookingDialog } from "@/components/scooter/ServiceBookingDialog";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { isProfileEmpty } from "@/lib/supabase/profiles";
 import { readParkingModeState } from "@/lib/safety/antiTheft";
 import { readSafetyFamilyAlerts } from "@/lib/safety/familyAlerts";
 import {
@@ -70,7 +78,15 @@ function Index() {
   const location = useLocation();
   const search = useSearch({ strict: false }) as { tab?: string };
   const iframeRef = useRef<HTMLIFrameElement>(null);
-  const { status: authStatus, profile, user } = useAuth();
+  const {
+    status: authStatus,
+    profile,
+    profileLoading,
+    profileError,
+    schemaMissing,
+    refreshProfile,
+    user,
+  } = useAuth();
 
   const [activeTab, setActiveTab] = useState<"home" | "3d">(() =>
     search?.tab === "3d" ? "3d" : "home",
@@ -230,11 +246,6 @@ function Index() {
           <nav aria-label="RideGuard apps" className="flex items-center gap-1 sm:gap-1.5">
             {isSignedIn && (
               <>
-                <Button asChild variant="ghost" size="icon" className="size-10 shrink-0 md:hidden">
-                  <Link to="/tracking" aria-label="Tracking" title="Tracking">
-                    <MapPin className="h-4.5 w-4.5" />
-                  </Link>
-                </Button>
                 <Button
                   asChild
                   variant="ghost"
@@ -247,11 +258,6 @@ function Index() {
                   </Link>
                 </Button>
 
-                <Button asChild variant="ghost" size="icon" className="size-10 shrink-0 md:hidden">
-                  <Link to="/security" aria-label="Security" title="Security">
-                    <Shield className="h-4.5 w-4.5" />
-                  </Link>
-                </Button>
                 <Button
                   asChild
                   variant="ghost"
@@ -264,11 +270,6 @@ function Index() {
                   </Link>
                 </Button>
 
-                <Button asChild variant="ghost" size="icon" className="size-10 shrink-0 md:hidden">
-                  <Link to="/cameras" aria-label="Cameras" title="Cameras">
-                    <Camera className="h-4.5 w-4.5" />
-                  </Link>
-                </Button>
                 <Button
                   asChild
                   variant="ghost"
@@ -281,11 +282,6 @@ function Index() {
                   </Link>
                 </Button>
 
-                <Button asChild variant="ghost" size="icon" className="size-10 shrink-0 md:hidden">
-                  <Link to="/family" aria-label="Family" title="Family">
-                    <Users className="h-4.5 w-4.5" />
-                  </Link>
-                </Button>
                 <Button
                   asChild
                   variant="ghost"
@@ -298,11 +294,6 @@ function Index() {
                   </Link>
                 </Button>
 
-                <Button asChild variant="ghost" size="icon" className="size-10 shrink-0 md:hidden">
-                  <Link to="/nearby" aria-label="Nearby" title="Nearby">
-                    <Radar className="h-4.5 w-4.5" />
-                  </Link>
-                </Button>
                 <Button
                   asChild
                   variant="ghost"
@@ -411,7 +402,11 @@ function Index() {
               <div className="space-y-1">
                 <p className="text-xs font-semibold uppercase tracking-widest text-primary">
                   {isSignedIn
-                    ? `${profile?.vehicle_model || "125cc Scooter"}${profile?.vehicle_number ? ` · ${profile.vehicle_number}` : ""}`
+                    ? profile?.vehicle_model || profile?.vehicle_number
+                      ? `${profile?.vehicle_model || "Scooter not set"}${profile?.vehicle_number ? ` · ${profile.vehicle_number}` : ""}`
+                      : profileLoading
+                        ? "Loading rider profile…"
+                        : "Rider Dashboard"
                     : "RideGuard Companion"}
                 </p>
                 <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">
@@ -511,6 +506,169 @@ function Index() {
                   </p>
                 </button>
               </div>
+            )}
+          </section>
+        )}
+
+        {!showing3d && isSignedIn && (
+          <section
+            aria-label="Saved Rider Profile Overview"
+            data-testid="dashboard-rider-profile"
+            className="rounded-2xl border bg-card p-5 shadow-sm"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="space-y-0.5">
+                <h2 className="text-base font-bold text-foreground">Rider Profile</h2>
+                <p className="text-xs text-muted-foreground">
+                  {user?.email || "Authenticated rider account"}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {profileError && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="min-h-[38px]"
+                    disabled={profileLoading}
+                    onClick={() => void refreshProfile()}
+                  >
+                    <RefreshCw
+                      className={`h-3.5 w-3.5 ${profileLoading ? "animate-spin" : ""}`}
+                      aria-hidden="true"
+                    />
+                    Retry
+                  </Button>
+                )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[38px]"
+                  onClick={jumpToAccount}
+                >
+                  <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                  Edit Profile
+                </Button>
+              </div>
+            </div>
+
+            {profileLoading && !profile ? (
+              <div
+                data-testid="dashboard-profile-loading"
+                className="mt-4 rounded-xl border bg-muted/40 p-4 text-xs text-muted-foreground"
+              >
+                Loading your saved rider profile…
+              </div>
+            ) : null}
+
+            {profileError && (
+              <div
+                role="alert"
+                data-testid="dashboard-profile-error"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+                <div>
+                  <p className="font-semibold">
+                    {schemaMissing ? "Database table setup needed" : "Unable to sync rider profile"}
+                  </p>
+                  <p className="mt-0.5 text-muted-foreground">{profileError}</p>
+                </div>
+              </div>
+            )}
+
+            {(!profileLoading || Boolean(profile)) && (
+              <>
+                {!profileError && isProfileEmpty(profile) && (
+                  <p
+                    data-testid="dashboard-profile-empty"
+                    className="mt-4 rounded-xl border border-dashed bg-muted/30 px-3.5 py-2.5 text-xs text-muted-foreground"
+                  >
+                    No rider profile details saved yet. Fill in your details below and click Save Rider Profile.
+                  </p>
+                )}
+
+                <dl className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <UserCheck className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Rider Name
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-name"
+                      className="mt-1 text-sm font-semibold text-foreground"
+                    >
+                      {profile?.full_name?.trim() || "Not set"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Phone className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Phone Number
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-phone"
+                      className="mt-1 text-sm font-semibold text-foreground"
+                    >
+                      {profile?.phone?.trim() || "Not set"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Bike className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Scooter Model
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-model"
+                      className="mt-1 text-sm font-semibold text-foreground"
+                    >
+                      {profile?.vehicle_model?.trim() || "Not set"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Hash className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Registration Plate
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-plate"
+                      className="mt-1 font-mono text-sm font-semibold uppercase text-foreground"
+                    >
+                      {profile?.vehicle_number?.trim() || "Not set"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <HeartHandshake className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Emergency Family Contact
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-emergency"
+                      className="mt-1 text-sm font-semibold text-foreground"
+                    >
+                      {profile?.emergency_contact?.trim() || "Not set"}
+                    </dd>
+                  </div>
+
+                  <div className="rounded-xl border bg-background/60 p-3">
+                    <dt className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+                      <Radar className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      Show on Nearby Riders
+                    </dt>
+                    <dd
+                      data-testid="dashboard-profile-nearby"
+                      className="mt-1 text-sm font-semibold text-foreground"
+                    >
+                      {profile?.nearby_sharing_enabled ? "Visible to nearby riders" : "Hidden"}
+                    </dd>
+                  </div>
+                </dl>
+              </>
             )}
           </section>
         )}

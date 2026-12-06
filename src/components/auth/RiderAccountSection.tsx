@@ -6,6 +6,7 @@ import {
   Fingerprint,
   LogIn,
   LogOut,
+  RefreshCw,
   Save,
   ShieldCheck,
   UserPlus,
@@ -40,7 +41,7 @@ export function RiderAccountSection() {
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
-  const [vehicleModel, setVehicleModel] = useState("125cc Scooter");
+  const [vehicleModel, setVehicleModel] = useState("");
   const [vehicleNumber, setVehicleNumber] = useState("");
   const [emergencyContact, setEmergencyContact] = useState("");
 
@@ -53,7 +54,7 @@ export function RiderAccountSection() {
   // Editable profile fields when signed in
   const [editName, setEditName] = useState("");
   const [editPhone, setEditPhone] = useState("");
-  const [editVehicleModel, setEditVehicleModel] = useState("125cc Scooter");
+  const [editVehicleModel, setEditVehicleModel] = useState("");
   const [editVehicleNumber, setEditVehicleNumber] = useState("");
   const [editEmergency, setEditEmergency] = useState("");
   const [editNearbySharing, setEditNearbySharing] = useState(false);
@@ -70,10 +71,18 @@ export function RiderAccountSection() {
     if (profile) {
       setEditName(profile.full_name);
       setEditPhone(profile.phone);
-      setEditVehicleModel(profile.vehicle_model || "125cc Scooter");
+      setEditVehicleModel(profile.vehicle_model);
       setEditVehicleNumber(profile.vehicle_number);
       setEditEmergency(profile.emergency_contact);
       setEditNearbySharing(profile.nearby_sharing_enabled);
+    } else {
+      setEditName("");
+      setEditPhone("");
+      setEditVehicleModel("");
+      setEditVehicleNumber("");
+      setEditEmergency("");
+      setEditNearbySharing(false);
+      setProfileSaveNote(null);
     }
   }, [profile]);
 
@@ -159,7 +168,7 @@ export function RiderAccountSection() {
       const res = await updateProfile({
         full_name: editName.trim(),
         phone: editPhone.trim(),
-        vehicle_model: editVehicleModel.trim() || "125cc Scooter",
+        vehicle_model: editVehicleModel.trim(),
         vehicle_number: editVehicleNumber.trim().toUpperCase(),
         emergency_contact: editEmergency.trim(),
         nearby_sharing_enabled: editNearbySharing,
@@ -168,7 +177,7 @@ export function RiderAccountSection() {
         setAuthError(res.error || "Could not save profile.");
         return;
       }
-      setProfileSaveNote("Rider profile saved to database.");
+      setProfileSaveNote("Rider profile saved and synced to your dashboard.");
     } finally {
       setSavingProfile(false);
     }
@@ -242,13 +251,32 @@ export function RiderAccountSection() {
             </Button>
           </div>
 
+          {profileLoading && !profile && (
+            <div className="mt-3 rounded-xl border bg-muted/40 p-3 text-xs text-muted-foreground">
+              Loading saved rider profile…
+            </div>
+          )}
+
           {profileError && (
             <div
               role="alert"
-              className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground"
+              className="mt-3 flex flex-wrap items-start justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground"
             >
-              <p className="font-semibold">{schemaMissing ? "Database table setup needed" : "Profile sync issue"}</p>
-              <p className="mt-0.5 text-muted-foreground">{profileError}</p>
+              <div>
+                <p className="font-semibold">{schemaMissing ? "Database table setup needed" : "Profile sync issue"}</p>
+                <p className="mt-0.5 text-muted-foreground">{profileError}</p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-8 text-xs"
+                disabled={profileLoading}
+                onClick={() => void refreshProfile()}
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${profileLoading ? "animate-spin" : ""}`} aria-hidden="true" />
+                Retry
+              </Button>
             </div>
           )}
 
@@ -275,7 +303,10 @@ export function RiderAccountSection() {
                 <input
                   type="text"
                   value={editName}
-                  onChange={(e) => setEditName(e.target.value)}
+                  onChange={(e) => {
+                    setEditName(e.target.value);
+                    setProfileSaveNote(null);
+                  }}
                   placeholder="Karthik Subramanian"
                   className="min-h-[42px] w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -286,7 +317,10 @@ export function RiderAccountSection() {
                 <input
                   type="tel"
                   value={editPhone}
-                  onChange={(e) => setEditPhone(e.target.value)}
+                  onChange={(e) => {
+                    setEditPhone(e.target.value);
+                    setProfileSaveNote(null);
+                  }}
                   placeholder="+91 98765 43210"
                   className="min-h-[42px] w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -302,7 +336,10 @@ export function RiderAccountSection() {
                   <input
                     type="text"
                     value={editVehicleModel}
-                    onChange={(e) => setEditVehicleModel(e.target.value)}
+                    onChange={(e) => {
+                      setEditVehicleModel(e.target.value);
+                      setProfileSaveNote(null);
+                    }}
                     placeholder="125cc Scooter"
                     className="min-h-[42px] w-full rounded-xl border bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                   />
@@ -314,7 +351,10 @@ export function RiderAccountSection() {
                 <input
                   type="text"
                   value={editVehicleNumber}
-                  onChange={(e) => setEditVehicleNumber(e.target.value)}
+                  onChange={(e) => {
+                    setEditVehicleNumber(e.target.value);
+                    setProfileSaveNote(null);
+                  }}
                   placeholder="TN 09 CD 4521"
                   className="min-h-[42px] w-full rounded-xl border bg-background px-3 text-sm uppercase outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -325,7 +365,10 @@ export function RiderAccountSection() {
                 <input
                   type="text"
                   value={editEmergency}
-                  onChange={(e) => setEditEmergency(e.target.value)}
+                  onChange={(e) => {
+                    setEditEmergency(e.target.value);
+                    setProfileSaveNote(null);
+                  }}
                   placeholder="Priya (+91 98400 11223)"
                   className="min-h-[42px] w-full rounded-xl border bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-primary"
                 />
@@ -342,7 +385,10 @@ export function RiderAccountSection() {
               <input
                 type="checkbox"
                 checked={editNearbySharing}
-                onChange={(e) => setEditNearbySharing(e.target.checked)}
+                onChange={(e) => {
+                  setEditNearbySharing(e.target.checked);
+                  setProfileSaveNote(null);
+                }}
                 className="h-4 w-4 accent-primary"
               />
             </label>

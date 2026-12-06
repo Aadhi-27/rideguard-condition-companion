@@ -1154,15 +1154,17 @@ export class RideAssistant {
         const whatText = this.aiData?.whatIsWrong || this.generalCard?.whatIsWrong || '';
         const whyText = this.aiData?.why || this.generalCard?.why || '';
         const todoText = this.aiData?.whatToDo || this.generalCard?.whatToDo || '';
+        const safetyText = this.aiData?.rideSafety || this.generalCard?.rideSafety || '';
         const convText =
           this.aiData?.answer ||
           this.generalCard?.answer ||
           buildConversationalFallback(id, this.lastQuestion, L);
-        if (whatText || whyText || todoText) {
+        if (whatText || whyText || todoText || safetyText) {
           const rows = [
             [lblWhat, whatText || r?.issue || convText],
             [lblWhy, whyText || r?.cause || WORDS.noIssue[L]],
             [lblTodo, todoText || r?.action || WORDS.nothingTodo[L]],
+            [lblSafety, safetyText || r?.rideSafety || WORDS.rideDetail[L]],
           ];
           for (const [label, value] of rows) {
             const rowEl = document.createElement('div');

@@ -15,7 +15,7 @@ export const Route = createFileRoute("/api/public/health")({
             ? {}
             : {
                 message:
-                  "GEMINI_API_KEY is not configured in server environment variables. Built-in fallback answers will be used automatically.",
+                  "GEMINI_API_KEY is not configured in server environment variables (you can also set GOOGLE_API_KEY or RIDEGUARD_GEMINI_API_KEY in Settings > Secrets). Built-in fallback answers will be used automatically.",
               }),
         });
       },

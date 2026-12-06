@@ -58,7 +58,7 @@ export const Route = createFileRoute("/api/auth/nearby")({
         const riders = (data ?? []).map((row) => ({
           id: row.id,
           displayName: row.full_name?.trim() || "RideGuard Rider",
-          vehicleModel: row.vehicle_model?.trim() || "125cc Scooter",
+          vehicleModel: row.vehicle_model?.trim() || "Scooter",
           self: row.id === auth.user.id,
         }));
 

@@ -14,11 +14,18 @@ import { Route as CamerasRouteImport } from './routes/cameras'
 import { Route as ConditionRouteImport } from './routes/condition'
 import { Route as FamilyRouteImport } from './routes/family'
 import { Route as NearbyRouteImport } from './routes/nearby'
+import { Route as SecurityRouteImport } from './routes/security'
 import { Route as SosRouteImport } from './routes/sos'
 import { Route as TrackingRouteImport } from './routes/tracking'
+import { Route as ApiAuthNearbyRouteImport } from './routes/api/auth/nearby'
 import { Route as ApiPublicAskRouteImport } from './routes/api/public/ask'
 import { Route as ApiPublicHealthRouteImport } from './routes/api/public/health'
 import { Route as ApiPublicTtsRouteImport } from './routes/api/public/tts'
+import { Route as ApiAuthFaceVerifyRouteImport } from './routes/api/auth/face/verify'
+import { Route as ApiAuthWebauthnCredentialsRouteImport } from './routes/api/auth/webauthn/credentials'
+import { Route as ApiAuthWebauthnOptionsRouteImport } from './routes/api/auth/webauthn/options'
+import { Route as ApiAuthWebauthnRegisterRouteImport } from './routes/api/auth/webauthn/register'
+import { Route as ApiAuthWebauthnVerifyRouteImport } from './routes/api/auth/webauthn/verify'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +52,11 @@ const NearbyRoute = NearbyRouteImport.update({
   path: '/nearby',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SecurityRoute = SecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SosRoute = SosRouteImport.update({
   id: '/sos',
   path: '/sos',
@@ -53,6 +65,11 @@ const SosRoute = SosRouteImport.update({
 const TrackingRoute = TrackingRouteImport.update({
   id: '/tracking',
   path: '/tracking',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthNearbyRoute = ApiAuthNearbyRouteImport.update({
+  id: '/api/auth/nearby',
+  path: '/api/auth/nearby',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicAskRoute = ApiPublicAskRouteImport.update({
@@ -70,6 +87,32 @@ const ApiPublicTtsRoute = ApiPublicTtsRouteImport.update({
   path: '/api/public/tts',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAuthFaceVerifyRoute = ApiAuthFaceVerifyRouteImport.update({
+  id: '/api/auth/face/verify',
+  path: '/api/auth/face/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthWebauthnCredentialsRoute =
+  ApiAuthWebauthnCredentialsRouteImport.update({
+    id: '/api/auth/webauthn/credentials',
+    path: '/api/auth/webauthn/credentials',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const ApiAuthWebauthnOptionsRoute = ApiAuthWebauthnOptionsRouteImport.update({
+  id: '/api/auth/webauthn/options',
+  path: '/api/auth/webauthn/options',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthWebauthnRegisterRoute = ApiAuthWebauthnRegisterRouteImport.update({
+  id: '/api/auth/webauthn/register',
+  path: '/api/auth/webauthn/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthWebauthnVerifyRoute = ApiAuthWebauthnVerifyRouteImport.update({
+  id: '/api/auth/webauthn/verify',
+  path: '/api/auth/webauthn/verify',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -77,11 +120,18 @@ export interface FileRoutesByFullPath {
   '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
+  '/security': typeof SecurityRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/auth/nearby': typeof ApiAuthNearbyRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/tts': typeof ApiPublicTtsRoute
+  '/api/auth/face/verify': typeof ApiAuthFaceVerifyRoute
+  '/api/auth/webauthn/credentials': typeof ApiAuthWebauthnCredentialsRoute
+  '/api/auth/webauthn/options': typeof ApiAuthWebauthnOptionsRoute
+  '/api/auth/webauthn/register': typeof ApiAuthWebauthnRegisterRoute
+  '/api/auth/webauthn/verify': typeof ApiAuthWebauthnVerifyRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -89,11 +139,18 @@ export interface FileRoutesByTo {
   '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
+  '/security': typeof SecurityRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/auth/nearby': typeof ApiAuthNearbyRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/tts': typeof ApiPublicTtsRoute
+  '/api/auth/face/verify': typeof ApiAuthFaceVerifyRoute
+  '/api/auth/webauthn/credentials': typeof ApiAuthWebauthnCredentialsRoute
+  '/api/auth/webauthn/options': typeof ApiAuthWebauthnOptionsRoute
+  '/api/auth/webauthn/register': typeof ApiAuthWebauthnRegisterRoute
+  '/api/auth/webauthn/verify': typeof ApiAuthWebauthnVerifyRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -102,11 +159,18 @@ export interface FileRoutesById {
   '/condition': typeof ConditionRoute
   '/family': typeof FamilyRoute
   '/nearby': typeof NearbyRoute
+  '/security': typeof SecurityRoute
   '/sos': typeof SosRoute
   '/tracking': typeof TrackingRoute
+  '/api/auth/nearby': typeof ApiAuthNearbyRoute
   '/api/public/ask': typeof ApiPublicAskRoute
   '/api/public/health': typeof ApiPublicHealthRoute
   '/api/public/tts': typeof ApiPublicTtsRoute
+  '/api/auth/face/verify': typeof ApiAuthFaceVerifyRoute
+  '/api/auth/webauthn/credentials': typeof ApiAuthWebauthnCredentialsRoute
+  '/api/auth/webauthn/options': typeof ApiAuthWebauthnOptionsRoute
+  '/api/auth/webauthn/register': typeof ApiAuthWebauthnRegisterRoute
+  '/api/auth/webauthn/verify': typeof ApiAuthWebauthnVerifyRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -116,11 +180,18 @@ export interface FileRouteTypes {
     | '/condition'
     | '/family'
     | '/nearby'
+    | '/security'
     | '/sos'
     | '/tracking'
+    | '/api/auth/nearby'
     | '/api/public/ask'
     | '/api/public/health'
     | '/api/public/tts'
+    | '/api/auth/face/verify'
+    | '/api/auth/webauthn/credentials'
+    | '/api/auth/webauthn/options'
+    | '/api/auth/webauthn/register'
+    | '/api/auth/webauthn/verify'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,11 +199,18 @@ export interface FileRouteTypes {
     | '/condition'
     | '/family'
     | '/nearby'
+    | '/security'
     | '/sos'
     | '/tracking'
+    | '/api/auth/nearby'
     | '/api/public/ask'
     | '/api/public/health'
     | '/api/public/tts'
+    | '/api/auth/face/verify'
+    | '/api/auth/webauthn/credentials'
+    | '/api/auth/webauthn/options'
+    | '/api/auth/webauthn/register'
+    | '/api/auth/webauthn/verify'
   id:
     | '__root__'
     | '/'
@@ -140,11 +218,18 @@ export interface FileRouteTypes {
     | '/condition'
     | '/family'
     | '/nearby'
+    | '/security'
     | '/sos'
     | '/tracking'
+    | '/api/auth/nearby'
     | '/api/public/ask'
     | '/api/public/health'
     | '/api/public/tts'
+    | '/api/auth/face/verify'
+    | '/api/auth/webauthn/credentials'
+    | '/api/auth/webauthn/options'
+    | '/api/auth/webauthn/register'
+    | '/api/auth/webauthn/verify'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -153,11 +238,18 @@ export interface RootRouteChildren {
   ConditionRoute: typeof ConditionRoute
   FamilyRoute: typeof FamilyRoute
   NearbyRoute: typeof NearbyRoute
+  SecurityRoute: typeof SecurityRoute
   SosRoute: typeof SosRoute
   TrackingRoute: typeof TrackingRoute
+  ApiAuthNearbyRoute: typeof ApiAuthNearbyRoute
   ApiPublicAskRoute: typeof ApiPublicAskRoute
   ApiPublicHealthRoute: typeof ApiPublicHealthRoute
   ApiPublicTtsRoute: typeof ApiPublicTtsRoute
+  ApiAuthFaceVerifyRoute: typeof ApiAuthFaceVerifyRoute
+  ApiAuthWebauthnCredentialsRoute: typeof ApiAuthWebauthnCredentialsRoute
+  ApiAuthWebauthnOptionsRoute: typeof ApiAuthWebauthnOptionsRoute
+  ApiAuthWebauthnRegisterRoute: typeof ApiAuthWebauthnRegisterRoute
+  ApiAuthWebauthnVerifyRoute: typeof ApiAuthWebauthnVerifyRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -197,6 +289,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof NearbyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/security': {
+      id: '/security'
+      path: '/security'
+      fullPath: '/security'
+      preLoaderRoute: typeof SecurityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sos': {
       id: '/sos'
       path: '/sos'
@@ -209,6 +308,13 @@ declare module '@tanstack/react-router' {
       path: '/tracking'
       fullPath: '/tracking'
       preLoaderRoute: typeof TrackingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/nearby': {
+      id: '/api/auth/nearby'
+      path: '/api/auth/nearby'
+      fullPath: '/api/auth/nearby'
+      preLoaderRoute: typeof ApiAuthNearbyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/ask': {
@@ -232,6 +338,41 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicTtsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/auth/face/verify': {
+      id: '/api/auth/face/verify'
+      path: '/api/auth/face/verify'
+      fullPath: '/api/auth/face/verify'
+      preLoaderRoute: typeof ApiAuthFaceVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/webauthn/credentials': {
+      id: '/api/auth/webauthn/credentials'
+      path: '/api/auth/webauthn/credentials'
+      fullPath: '/api/auth/webauthn/credentials'
+      preLoaderRoute: typeof ApiAuthWebauthnCredentialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/webauthn/options': {
+      id: '/api/auth/webauthn/options'
+      path: '/api/auth/webauthn/options'
+      fullPath: '/api/auth/webauthn/options'
+      preLoaderRoute: typeof ApiAuthWebauthnOptionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/webauthn/register': {
+      id: '/api/auth/webauthn/register'
+      path: '/api/auth/webauthn/register'
+      fullPath: '/api/auth/webauthn/register'
+      preLoaderRoute: typeof ApiAuthWebauthnRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/webauthn/verify': {
+      id: '/api/auth/webauthn/verify'
+      path: '/api/auth/webauthn/verify'
+      fullPath: '/api/auth/webauthn/verify'
+      preLoaderRoute: typeof ApiAuthWebauthnVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -241,11 +382,18 @@ const rootRouteChildren: RootRouteChildren = {
   ConditionRoute: ConditionRoute,
   FamilyRoute: FamilyRoute,
   NearbyRoute: NearbyRoute,
+  SecurityRoute: SecurityRoute,
   SosRoute: SosRoute,
   TrackingRoute: TrackingRoute,
+  ApiAuthNearbyRoute: ApiAuthNearbyRoute,
   ApiPublicAskRoute: ApiPublicAskRoute,
   ApiPublicHealthRoute: ApiPublicHealthRoute,
   ApiPublicTtsRoute: ApiPublicTtsRoute,
+  ApiAuthFaceVerifyRoute: ApiAuthFaceVerifyRoute,
+  ApiAuthWebauthnCredentialsRoute: ApiAuthWebauthnCredentialsRoute,
+  ApiAuthWebauthnOptionsRoute: ApiAuthWebauthnOptionsRoute,
+  ApiAuthWebauthnRegisterRoute: ApiAuthWebauthnRegisterRoute,
+  ApiAuthWebauthnVerifyRoute: ApiAuthWebauthnVerifyRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

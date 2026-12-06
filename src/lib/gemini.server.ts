@@ -1,10 +1,20 @@
 import { GoogleGenAI } from "@google/genai";
 
-function readApiKey(): string {
-  const raw = process.env["GEMINI_API_KEY"]?.trim() ?? "";
-  const unquoted = raw.replace(/^["']|["']$/g, "").trim();
+const SERVER_KEY_ENV_NAMES = [
+  "GEMINI_API_KEY",
+  "GOOGLE_API_KEY",
+  "GOOGLE_GENERATIVE_AI_API_KEY",
+  "GOOGLE_GEMINI_API_KEY",
+  "RIDEGUARD_GEMINI_API_KEY",
+  "GEMINI_API_TOKEN",
+] as const;
+
+function normalizeKeyCandidate(raw: string | undefined): string {
+  const trimmed = raw?.trim() ?? "";
+  if (!trimmed) return "";
+  const unquoted = trimmed.replace(/^["']|["']$/g, "").trim();
   const normalized = unquoted
-    .replace(/^GEMINI_API_KEY\s*=\s*/i, "")
+    .replace(/^(?:GEMINI_API_KEY|GOOGLE_API_KEY|GOOGLE_GENERATIVE_AI_API_KEY|GOOGLE_GEMINI_API_KEY|RIDEGUARD_GEMINI_API_KEY|GEMINI_API_TOKEN)\s*=\s*/i, "")
     .replace(/^Bearer\s+/i, "")
     .replace(/^["']|["']$/g, "")
     .trim();
@@ -12,6 +22,14 @@ function readApiKey(): string {
     return "";
   }
   return normalized;
+}
+
+function readApiKey(): string {
+  for (const envName of SERVER_KEY_ENV_NAMES) {
+    const candidate = normalizeKeyCandidate(process.env[envName]);
+    if (candidate) return candidate;
+  }
+  return "";
 }
 
 export function hasGeminiApiKey(): boolean {
@@ -23,7 +41,9 @@ const cachedClients = new Map<string, { apiKey: string; client: GoogleGenAI }>()
 export function getGeminiClient(apiVersion?: string): GoogleGenAI {
   const apiKey = readApiKey();
   if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is missing from the server environment.");
+    throw new Error(
+      "Gemini API key is missing from the server environment (checked GEMINI_API_KEY and Settings > Secrets keys GOOGLE_API_KEY / RIDEGUARD_GEMINI_API_KEY).",
+    );
   }
   const cacheKey = apiVersion ?? "default";
   const cached = cachedClients.get(cacheKey);
@@ -51,14 +71,14 @@ export function formatGeminiError(
   if (raw.includes("API_KEY_INVALID") || raw.includes("API key not valid")) {
     return {
       status: 502,
-      message: "Gemini API key is invalid. Please check GEMINI_API_KEY in Settings > Secrets.",
+      message: "Gemini API key is invalid. Please check your Gemini key in Settings > Secrets (e.g. GOOGLE_API_KEY).",
     };
   }
   if (raw.includes("PERMISSION_DENIED")) {
     return {
       status: 502,
       message:
-        "Gemini API permission denied. Please check your GEMINI_API_KEY in Settings > Secrets.",
+        "Gemini API permission denied. Please check your Gemini key in Settings > Secrets (e.g. GOOGLE_API_KEY).",
     };
   }
   if (raw.includes("RESOURCE_EXHAUSTED")) {
